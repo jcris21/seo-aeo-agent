@@ -12,7 +12,7 @@ python -m seoagent doctor
 pytest -q
 ```
 
-Requiere Python ≥ 3.10, `git` y `gh` (autenticado) para `publish --pr`, y Hugo 0.168.0 *extended* solo si quieres compilar el blog localmente.
+Requiere Python ≥ 3.10 (dependencias: `requests`, `pyyaml`, `python-dotenv` y `pillow`, esta última para `images-process`), `git` y `gh` (autenticado) para `publish --pr`, y Hugo 0.168.0 *extended* solo si quieres compilar el blog localmente.
 
 ## Configuración
 
