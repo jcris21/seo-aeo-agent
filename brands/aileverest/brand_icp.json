@@ -1,0 +1,43 @@
+{
+  "brand_id": "aileverest",
+  "_note": "Contexto de marca e ICP para AI Leverest Academy (aileverest.online). Mismo schema que brands/creanovas/brand_icp.json — leído por engine/brand.py y skills 00-05 vía --brand aileverest.",
+  "_status": "SCAFFOLD — campos marcados [TODO] son estructurales (confirmados por Cris) o inferidos; los campos de voz/psicografía están pendientes de validar con Cris antes de usarse para generar copy real.",
+
+  "brand": {
+    "name": "AI Leverest Academy",
+    "tagline": "[TODO: tagline oficial — no confirmado aún]",
+    "primary_channels": ["Blog SEO/AEO (blog.aileverest.online)"],
+    "ecosystem": {
+      "www.aileverest.online": "Landing principal de la Academia (checkout vía Hotmart)",
+      "lab.aileverest.online": "Lab — producto/laboratorio de herramientas (app Next.js aparte)",
+      "blog.aileverest.online": "Blog bilingüe ES/EN (Hugo + GitHub Pages/Actions), pensado para SEO y AEO — captura leads pasivos y busca citación en answer engines; dirige tráfico tanto al Lab como a la Academia"
+    },
+    "offer": "Infoproducto/academia online sobre IA y automatización, con checkout en Hotmart. [TODO: descripción concreta del currículo/promesa del programa]",
+
+    "tone_and_voice": {
+      "personality": ["[TODO — no definido aún]"],
+      "writing_style": "[TODO — no definido aún]",
+      "taboo_words": ["[TODO — no definido aún]"],
+      "signature_phrases": ["[TODO — no definido aún]"],
+      "hook_patterns": ["[TODO — no definido aún]"],
+      "_note": "A diferencia de CreaNovas, AI Leverest Academy todavía no tiene voz de marca documentada. No inventar personalidad/tono: completar con Cris antes de que 01_content_researcher o 02_content_strategist generen copy real para este brand."
+    },
+
+    "messaging_boundaries": [
+      "[TODO — no definido aún]"
+    ]
+  },
+
+  "icp": {
+    "primary_audience": "Audiencia B2C hispanohablante en LatAm (confirmado: tráfico B2C/LatAm, no enterprise — por eso se descartaron tools de visitor-ID tipo RB2B/Warmly/Clearbit para este proyecto)",
+    "platforms_active": ["Búsqueda orgánica / answer engines (SEO+AEO)"],
+
+    "psychographics": {
+      "core_desires": ["[TODO — no definido aún]"],
+      "primary_pain_points": ["[TODO — no definido aún]"],
+      "common_objections": ["[TODO — no definido aún]"],
+      "trigger_vocabulary": ["[TODO — no definido aún]"],
+      "_note": "Campos psicográficos sin validar. 01_content_researcher puede ayudar a poblarlos (VoC mining) una vez haya tráfico/comentarios/leads reales del blog o del formulario de captura existente."
+    }
+  }
+}

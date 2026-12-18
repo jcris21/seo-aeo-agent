@@ -1,0 +1,76 @@
+{
+  "brand_id": "creanovas",
+  "_note": "Contexto de marca e ICP. Leído por engine/brand.py y skills 00-05 vía --brand creanovas.",
+
+  "brand": {
+    "name": "CreaNovas",
+    "tagline": "De consumir tecnología a crearla con propósito",
+    "primary_channels": ["Instagram", "TikTok"],
+    "offer": "Programas de aprendizaje en vivo donde estudiantes aprenden creando proyectos de tecnología y aplicaciones de IA.",
+
+    "tone_and_voice": {
+      "personality": ["Directo", "Alentador", "Práctico", "Orientado a la acción", "Humano"],
+      "writing_style": "Claro, accesible y concreto. Habla a padres acompañantes del proceso, enfocado en entregables reales (Problem Statement, BMC, landing page, Pitch Day) y transformación tangible.",
+      "taboo_words": ["Revolucionario", "Disruptivo", "Programación", "Certificado", "Autónomo", "El futuro de..."],
+      "signature_phrases": [
+        "De consumir tecnología a crearla con propósito.",
+        "No solo consumir. Crear.",
+        "El futuro no se consume. Se construye.",
+        "Crear con propósito.",
+        "Problema real. Solución real."
+      ],
+      "hook_patterns": [
+        "Contraste: 'Ya sabe usar tecnología. Ahora…'",
+        "Transformación: 'De consumir… a crear…'",
+        "Identificación: 'Esto es para ustedes si…'",
+        "Objeción: '¿Es muy chico/a para…?'",
+        "Pregunta honesta: '¿Y si…?'",
+        "Manifiesto: 'El futuro no se consume. Se construye.'"
+      ]
+    },
+
+    "messaging_boundaries": [
+      "No posicionar como curso de programación.",
+      "No implicar aprendizaje completamente autónomo; la participación adulta es parte del modelo.",
+      "No reducir la propuesta de valor a un certificado.",
+      "No prometer resultados no respaldados por evidencia.",
+      "Distinguir claramente entre contenido actual y temas en construcción."
+    ]
+  },
+
+  "icp": {
+    "primary_audience": "Padres de niños y adolescentes interesados en emprendimiento, tecnología y STEAM",
+    "age_range_children": "10-17",
+    "platforms_active": ["Instagram", "TikTok"],
+
+    "psychographics": {
+      "core_desires": [
+        "Que sus hijos pasen de consumidores pasivos de tecnología a creadores activos",
+        "Dar a sus hijos ventajas reales para el futuro profesional",
+        "Ver a sus hijos trabajar en proyectos concretos con entregables medibles"
+      ],
+      "primary_pain_points": [
+        "Sus hijos pasan horas en redes y videojuegos sin crear nada",
+        "Los cursos de programación son aburridos y teóricos, los niños los abandonan",
+        "No saben cómo hablar de tecnología con sus hijos de forma productiva"
+      ],
+      "common_objections": [
+        "Mi hijo/a es muy chico/a para esto",
+        "Ya hay muchos cursos de programación",
+        "¿Es seguro que aprenda a usar IA siendo menor de edad?"
+      ],
+      "trigger_vocabulary": [
+        "Tecnoemprendedor social",
+        "Proyecto real",
+        "Validar con datos reales",
+        "Crear",
+        "Construir",
+        "Propósito",
+        "Futuro",
+        "STEAM",
+        "Pitch Day",
+        "Innovación"
+      ]
+    }
+  }
+}
