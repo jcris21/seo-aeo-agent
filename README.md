@@ -27,12 +27,63 @@ contexto de marca ni el research.
 > Nota: no se copiaron `style_rules.json` ni `tokens.json` de CreaNovas — son tokens visuales del motor de
 > carrusel (Instagram/TikTok), no aplican a contenido de blog en texto.
 
-## Qué falta construir aquí (específico de este repo, no transversal)
+## El pipeline de este repo
 
-- `02_content_strategist` propio — keyword clustering + mapeo pillar/cluster + intención de búsqueda (distinto del strategist de carrusel, que piensa en hooks/arquetipos).
-- `03_calendar_generator` propio — cadencia de publicación de blog (no la cadencia diaria/semanal de carrusel o LinkedIn).
-- Pipeline de research técnico SEO/AEO: keyword research, gap de competidores, estructura de contenido para citación en answer engines (schema markup, FAQ, etc.) — fuera del alcance de `01_content_researcher` genérico.
-- Integración con el repo de cada blog (Hugo) para publicar el artículo final.
+Motor agéntico **local y agnóstico de LLM** que investiga, redacta, evalúa y prepara para publicar artículos de blog. Es un *workflow* con cuatro puntos de juicio (brief, draft, judge, images); el resto son reglas deterministas. **La publicación es siempre un PR revisado por una persona.** Perfil activo: CreaNovas B2C → `CreaNovaBlog`.
+
+```powershell
+pip install -r requirements.txt
+$env:PYTHONPATH="src"; $env:PYTHONIOENCODING="utf-8"
+python -m seoagent doctor                 # configuración y archivos de contexto
+python -m seoagent research               # prioriza el backlog
+python -m seoagent run <slug>             # brief -> draft -> lint + judge
+python -m seoagent images <slug>          # plan de imágenes + prompts (Nano Banana)
+python -m seoagent publish <slug>         # escribe el post en el clon del blog (--pr abre el PR)
+pytest -q                                 # 35 tests, sin red
+```
+
+Por defecto usa el proveedor `mock` (no publicable). Para contenido real: copia `.env.example` a `.env` y elige un LLM ([`docs/operations.md`](docs/operations.md)).
+
+### Estado frente a lo planeado
+
+| Pieza | Estado |
+|---|---|
+| Research SEO/AEO (scoring de SERP, backlog priorizado) | Hecho (sin volumen/dificultad de keywords; ver roadmap) |
+| Brief, draft, evals (lint + judge), bucle de corrección | Hecho; validado con Gemini 2.5 Flash |
+| Pipeline de imágenes (plan, prompts, presets, WebP) | Hecho; la generación es manual |
+| Integración con Hugo (post, FAQ/JSON-LD, UTM, PR) | Hecho; imágenes y `cover_alt` aún manuales |
+| `02_content_strategist` propio (clústeres pilar/satélite) | Parcial: lo cubren `research` + `backlog.csv` |
+| `03_calendar_generator` propio | Pendiente |
+| Medición (Search Console) y share-of-model (AEO) | Hecho; sin datos reales aún |
+
+## Estructura
+
+```
+CLAUDE.md          guía de trabajo (empieza aquí)
+MASTER.md          especificación completa del sistema
+docs/              architecture · images · publishing · operations · decisions · porting · roadmap
+config/            project.yaml (única fuente de configuración) · connectors.yaml
+context/           perfil CreaNovas del blog: offer, icp, entity-facts, brand-voice, proof-points, visual-style
+agents/            prompts: briefer · writer · critic · image_director
+src/seoagent/      cli, pipeline, harness, llm, images, publish_hugo, evals/, tools/
+data/              backlog.csv · aeo_queries.csv (+ carpetas locales ignoradas)
+brands/ · skills/  capa compartida de marca e investigación (ver arriba)
+tests/ · .github/  tests offline · CI y plantilla de PR
+```
+
+## Documentación
+
+| Quiero… | Lee |
+|---|---|
+| Trabajar en el repo (reglas, comandos, trampas) | [`CLAUDE.md`](CLAUDE.md) |
+| Entender la estrategia y el diseño completo | [`MASTER.md`](MASTER.md) |
+| Saber cómo corre un post y cómo se evalúa | [`docs/architecture.md`](docs/architecture.md) |
+| Generar y procesar imágenes | [`docs/images.md`](docs/images.md) |
+| Publicar en el blog y qué exige la plantilla | [`docs/publishing.md`](docs/publishing.md) |
+| Instalar, configurar y resolver problemas | [`docs/operations.md`](docs/operations.md) |
+| Entender por qué se decidió así | [`docs/decisions.md`](docs/decisions.md) |
+| Reutilizarlo para otra marca | [`docs/porting.md`](docs/porting.md) |
+| Ver qué falta | [`docs/roadmap.md`](docs/roadmap.md) |
 
 ## Regla de arquitectura (no negociable)
 

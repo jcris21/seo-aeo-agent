@@ -1,0 +1,13 @@
+# Tool allowlist per stage (least privilege). The harness refuses any tool not listed.
+stages:
+  research: [serp_search]
+  brief: [serp_search, fetch_page]
+  draft: []            # writer gets NO tools: only the curated context pack + brief
+  judge: []
+  images: []           # director de imágenes: sin herramientas; solo contexto + plan determinista
+  aeo_probe: []
+
+env:                   # checked by `seoagent doctor`
+  serp_search: [TAVILY_API_KEY]          # optional: falls back to data/serp/<slug>.json fixtures
+  llm: [LLM_API_KEY, ANTHROPIC_API_KEY]  # any one, or none for mock / Ollama / cli
+  aeo_probe: [PERPLEXITY_API_KEY]
