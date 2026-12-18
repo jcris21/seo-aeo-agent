@@ -1,0 +1,26 @@
+# Context manager: what each stage may see, and how much. Smallest sufficient context per stage.
+stages:
+  brief:
+    budget_chars: 9000
+    sources:
+      - {path: context/entity-facts.md, max_chars: 2500}
+      - {path: context/icp.md, max_chars: 5000}
+  draft:
+    budget_chars: 24000
+    sources:
+      - {path: context/entity-facts.md, max_chars: 2500}
+      - {path: context/brand-voice.md, max_chars: 3000}
+      - {path: context/offer.md, max_chars: 9000}
+      - {path: context/icp.md, max_chars: 6000}
+      - {path: context/proof-points.yaml, max_chars: 2500}
+      - {path: memory/learnings.md, tail_lines: 40}
+  images:
+    budget_chars: 7000
+    sources:
+      - {path: context/visual-style.md, max_chars: 4500}
+      - {path: context/entity-facts.md, max_chars: 2000}
+  judge:
+    budget_chars: 9000
+    sources:
+      - {path: context/entity-facts.md, max_chars: 2500}
+      - {path: context/proof-points.yaml, max_chars: 2500}

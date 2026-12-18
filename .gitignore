@@ -1,0 +1,29 @@
+# Secretos y entorno local
+.env
+.env.*
+!.env.example
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Salidas de corrida: contienen borradores, trazas y fotos de trabajo; no se versionan
+runs/*
+!runs/.gitkeep
+data/metrics/*
+!data/metrics/.gitkeep
+data/gsc/*
+!data/gsc/.gitkeep
+data/serp/*
+!data/serp/.gitkeep
+site/hugo/
+
+# Sistema
+.DS_Store
+Thumbs.db

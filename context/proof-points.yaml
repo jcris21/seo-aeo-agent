@@ -1,0 +1,14 @@
+# ÚNICAS afirmaciones/cifras que se pueden presentar como hechos. El lint bloquea cualquier "NN%" que no esté aquí o en offer.md.
+allowed_claims:
+  - "Un equipo CreaNova llegó a Finalista Global de Technovation Girls 2025, representando a Perú."
+  - "Más de 100 familias en 4 países completaron la 1ª versión online del programa."
+  - "El programa tiene 5 módulos (Tópico 0 al 4); hoy está disponible el Tópico 0 y los demás están en construcción."
+  - "Cada lección tiene 7 momentos (reto, historia, concepto, animación, workbook, compartir en familia, cierre)."
+  - "Edad objetivo: 10 a 17 años, acompañados por un adulto."
+  - "Technovation Girls: Beginner 8-12 años (sin emprendimiento en el currículo), Junior 13-15 y Senior 16-18 (con emprendimiento). Fuente: https://technovationchallenge.org/technovation-curriculum/"
+case_studies:   # aprobado por el fundador (2026-12-16): consentimiento de las familias confirmado; sin nombres de menores
+  - name: "TechSparks"
+    summary: "Equipo CreaNovas de tres niñas de 11 y 12 años, finalista global de Technovation Girls 2025 (Perú): app móvil que lee etiquetas, asistente con IA para listas de compra y mapa de mercados, contra alimentos contaminados con pesticidas; hecha con apoyo de mentores."
+    url: "https://techsparks-g00o8d3.gamma.site/"
+quotes: []         # TODO: testimonios aprobados (la LP tiene uno; pedir permiso/atribución antes de reusar)
+third_party_profiles: []  # TODO
