@@ -7,7 +7,7 @@ import os
 
 import requests
 
-from ..config import slugify
+from ..config import DEFAULT_SITE, data_dir, slugify
 
 
 class ToolUnavailable(RuntimeError):
@@ -15,7 +15,7 @@ class ToolUnavailable(RuntimeError):
 
 
 def serp_search(ctx, *, query: str, n: int = 5) -> dict:
-    fixture = ctx.root / "data" / "serp" / f"{slugify(query)}.json"
+    fixture = data_dir(ctx.root, getattr(ctx, "site", DEFAULT_SITE)) / "serp" / f"{slugify(query)}.json"
     if fixture.exists():
         return {"source": "fixture", "results": json.loads(fixture.read_text(encoding="utf-8"))[:n]}
     key = os.getenv("TAVILY_API_KEY")

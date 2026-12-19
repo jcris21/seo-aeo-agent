@@ -41,7 +41,7 @@ def prompt(root: Path, name: str, site: str = DEFAULT_SITE) -> str:
 
 def make_harness(root: Path, slug: str, site: str = DEFAULT_SITE) -> tuple[Harness, dict]:
     cfg = load_config(root, site)
-    return Harness(cfg, load_connectors(root), root, run_dir_for(root, site, slug)), cfg
+    return Harness(cfg, load_connectors(root), root, run_dir_for(root, site, slug), site), cfg
 
 
 def known_paths(root: Path, cfg: dict, site: str = DEFAULT_SITE) -> set[str]:

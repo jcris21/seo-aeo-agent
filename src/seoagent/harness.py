@@ -6,7 +6,7 @@ import re
 import time
 from pathlib import Path
 
-from .config import stage_spec
+from .config import DEFAULT_SITE, stage_spec
 from .llm import LLMResponse, build_provider
 from .tools import REGISTRY, ToolContext
 
@@ -20,8 +20,8 @@ class ToolNotAllowed(RuntimeError):
 
 
 class Harness:
-    def __init__(self, cfg: dict, connectors: dict, root: Path, run_dir: Path):
-        self.cfg, self.connectors, self.root, self.run_dir = cfg, connectors, root, run_dir
+    def __init__(self, cfg: dict, connectors: dict, root: Path, run_dir: Path, site: str = DEFAULT_SITE):
+        self.cfg, self.connectors, self.root, self.run_dir, self.site = cfg, connectors, root, run_dir, site
         run_dir.mkdir(parents=True, exist_ok=True)
         self.calls = 0
         self.out_tokens = 0
@@ -71,7 +71,7 @@ class Harness:
     def use_tool(self, stage: str, name: str, **kwargs):
         if name not in (self.connectors.get("stages", {}).get(stage) or []):
             raise ToolNotAllowed(f"{stage} may not call {name}")
-        result = REGISTRY[name](ToolContext(self.root, self.cfg, self.is_mock("brief")), **kwargs)
+        result = REGISTRY[name](ToolContext(self.root, self.cfg, self.is_mock("brief"), self.site), **kwargs)
         self._trace(stage=stage, event="tool", tool=name, args={k: str(v)[:80] for k, v in kwargs.items()})
         return result
 
