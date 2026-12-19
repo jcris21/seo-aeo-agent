@@ -1,43 +1,268 @@
 {
   "brand_id": "aileverest",
   "_note": "Contexto de marca e ICP para AI Leverest Academy (aileverest.online). Mismo schema que brands/creanovas/brand_icp.json — leído por engine/brand.py y skills 00-05 vía --brand aileverest.",
-  "_status": "SCAFFOLD — campos marcados [TODO] son estructurales (confirmados por Cris) o inferidos; los campos de voz/psicografía están pendientes de validar con Cris antes de usarse para generar copy real.",
-
+  "_status": "ENRICHED — contempla dos ofertas y segmentos diferenciados dentro de un mismo ecosistema editorial: AI Leverest Academy (B2C) y AI Leverest Lab (B2B). Los campos inferidos se etiquetan explícitamente como hipótesis; no deben convertirse en claims de audiencia ni usarse como hechos sin validación.",
   "brand": {
     "name": "AI Leverest Academy",
-    "tagline": "[TODO: tagline oficial — no confirmado aún]",
-    "primary_channels": ["Blog SEO/AEO (blog.aileverest.online)"],
+    "tagline": "No necesitas más herramientas. Necesitas un mejor sistema.",
+    "primary_channels": [
+      "Blog SEO/AEO bilingüe (blog.aileverest.online) — canal editorial compartido para Academia B2C y Lab B2B",
+      "Landing principal de la Academia (www.aileverest.online)",
+      "Landing / producto AI Leverest Lab (lab.aileverest.online)"
+    ],
     "ecosystem": {
-      "www.aileverest.online": "Landing principal de la Academia (checkout vía Hotmart)",
-      "lab.aileverest.online": "Lab — producto/laboratorio de herramientas (app Next.js aparte)",
-      "blog.aileverest.online": "Blog bilingüe ES/EN (Hugo + GitHub Pages/Actions), pensado para SEO y AEO — captura leads pasivos y busca citación en answer engines; dirige tráfico tanto al Lab como a la Academia"
+      "www.aileverest.online": "Landing principal de la Academia; presenta la propuesta formativa y dirige al checkout de Hotmart.",
+      "lab.aileverest.online": "AI Leverest Lab: oferta/producto B2B para organizaciones SMB y corporativos. Se presenta como un laboratorio/producto de herramientas y soluciones de IA para necesidades organizacionales. No asumir funcionalidades, servicios, entregables, precios ni modalidad de implementación que no estén documentados.",
+      "blog.aileverest.online": "Blog bilingüe ES/EN construido con Hugo + GitHub Pages/Actions. Canal editorial compartido que cubre dos ofertas: AI Leverest Academy (B2C: profesionales y emprendedores) y AI Leverest Lab (B2B: organizaciones SMB y corporativos). Los artículos pueden servir a ambas ofertas cuando el tema conecta naturalmente sus necesidades; otros pueden dirigirse principalmente a uno de los segmentos. El blog busca SEO/AEO, citación en answer engines y derivación de tráfico al destino más relevante: Academia o Lab."
     },
-    "offer": "Infoproducto/academia online sobre IA y automatización, con checkout en Hotmart. [TODO: descripción concreta del currículo/promesa del programa]",
-
+    "offer": {
+      "type": "Infoproducto / academia online B2C sobre IA aplicada, productividad y automatización.",
+      "checkout": "Hotmart.",
+      "core_promise": "Aprender a convertir la IA en una palanca de trabajo: identificar tareas y procesos con potencial, aumentar capacidades, conectar herramientas, automatizar flujos y delegar con criterio para reducir trabajo operativo y liberar tiempo para actividades de mayor impacto.",
+      "positioning_statement": "No se trata de acumular herramientas de IA ni de aprender prompts aislados. Se trata de construir un sistema práctico para dirigir la IA y hacer que trabaje dentro de tareas y procesos reales.",
+      "program": {
+        "method_name": "The AI Leverage Method™",
+        "method_stages": [
+          {
+            "name": "FIND",
+            "spanish": "Detecta oportunidades",
+            "description": "Identificar tareas, fricciones y procesos donde la IA puede generar una mejora relevante."
+          },
+          {
+            "name": "AUGMENT",
+            "spanish": "Potencia tareas",
+            "description": "Usar IA para mejorar o acelerar el trabajo humano y apoyar mejores decisiones."
+          },
+          {
+            "name": "CONNECT",
+            "spanish": "Conecta herramientas",
+            "description": "Integrar herramientas y pasos de trabajo para evitar procesos fragmentados."
+          },
+          {
+            "name": "AUTOMATE",
+            "spanish": "Automatiza procesos",
+            "description": "Convertir tareas repetibles en flujos de trabajo más eficientes."
+          },
+          {
+            "name": "DELEGATE",
+            "spanish": "Delega con criterio",
+            "description": "Asignar a la IA partes del trabajo con límites, supervisión y autonomía adecuados."
+          }
+        ],
+        "learning_structure": [
+          {
+            "stage": "THINK",
+            "content": "The AI Leverest Method™",
+            "recorded_hours": 1
+          },
+          {
+            "stage": "BUILD",
+            "content": "Claude AI Workspace y su ecosistema",
+            "recorded_hours": 14
+          }
+        ],
+        "recorded_lesson_hours": 15,
+        "additional_masterclass_challenge_hours": "3–5",
+        "estimated_total_learning_hours": "18–20",
+        "suggested_study_rhythm": "Aproximadamente 1 hora de lunes a viernes y 2 horas durante el fin de semana (alrededor de 9 horas por semana).",
+        "claude_scope": "Formación práctica desde cero sobre Claude AI y su ecosistema, incluyendo Claude Chat, Desktop y Cowork. No se requiere conocimiento técnico previo para comenzar.",
+        "duration_note": "Las 15 horas corresponden a lecciones grabadas. Los retos de Masterclass añaden aproximadamente 3–5 horas. No describir el curso como un programa de 54 horas."
+      },
+      "ready_to_use_resources": [
+        "AI Task Audit",
+        "100+ AI Workflows",
+        "Prompt→Workflow Converter",
+        "AI Automation Starter Kit",
+        "AI Agent Blueprint",
+        "30-Minute First Win",
+        "AI Stack Decision Matrix",
+        "AI Use Case Vault"
+      ],
+      "resource_naming_rule": "Presentar estos materiales como herramientas, recursos o kits listos para usar. No denominarlos «bonos».",
+      "transformation_frame": {
+        "starting_point": "Usa herramientas de IA, pero todavía realiza demasiado trabajo manual o las utiliza de forma aislada.",
+        "target_state": "Piensa estratégicamente dónde aplicar IA y construye flujos de trabajo que aumentan, conectan, automatizan o delegan tareas con criterio.",
+        "outcomes": [
+          "Menos esfuerzo operativo en tareas repetitivas.",
+          "Mejor apoyo para analizar información y tomar decisiones.",
+          "Más tiempo disponible para trabajo que impulsa el negocio o la actividad profesional."
+        ]
+      },
+      "portfolio_architecture": {
+        "academy_b2c": {
+          "name": "AI Leverest Academy",
+          "audience": "Profesionales y emprendedores hispanohablantes que buscan aplicar IA a su trabajo o actividad de negocio.",
+          "destination": "www.aileverest.online",
+          "role": "Formación individual: método, capacidades y aplicación práctica de IA y automatización."
+        },
+        "lab_b2b": {
+          "name": "AI Leverest Lab",
+          "audience": "Organizaciones SMB y corporativos.",
+          "destination": "lab.aileverest.online",
+          "role": "Oferta B2B de AI Lab para organizaciones. El alcance concreto de producto/servicio debe describirse únicamente con información confirmada."
+        },
+        "relationship": "Son dos ofertas distintas dentro del mismo ecosistema AI Leverest. El blog puede publicar contenido útil para ambas, pero debe dirigir cada lector al destino adecuado según su contexto y necesidad. No presentar la Academia como solución organizacional B2B ni asumir que el Lab es un curso individual."
+      },
+      "editorial_strategy": {
+        "blog_role": "Canal editorial compartido que construye autoridad temática sobre IA aplicada, productividad, workflows y automatización, y alimenta tanto la demanda B2C de la Academia como la demanda B2B del Lab.",
+        "content_modes": [
+          "Dual-purpose: artículos que aportan valor a profesionales/emprendedores y también a responsables de organizaciones; pueden incluir rutas de lectura o CTA diferenciados.",
+          "B2C-primary: artículos centrados en el aprendizaje y aplicación individual de IA, con CTA principal hacia AI Leverest Academy.",
+          "B2B-primary: artículos centrados en adopción organizacional, procesos, equipos, gobernanza o escalamiento de IA, con CTA principal hacia AI Leverest Lab."
+        ],
+        "frequency_guidance": "Como orientación editorial, priorizar contenido dual-purpose cuando exista una conexión genuina. Publicar piezas exclusivamente B2C o B2B con menor frecuencia y cuando la intención de búsqueda, profundidad o caso de uso lo justifique. No forzar una audiencia secundaria en artículos que claramente pertenecen a un solo segmento.",
+        "conversion_rule": "Cada artículo debe tener una audiencia primaria explícita y un destino/CTA principal. Si es relevante para el otro segmento, añadir una ruta secundaria breve y contextual, sin dividir el artículo artificialmente ni confundir las ofertas.",
+        "audience_labeling": "Clasificar internamente cada post como dual-purpose, B2C-primary o B2B-primary; no es obligatorio mostrar estas etiquetas al lector."
+      }
+    },
     "tone_and_voice": {
-      "personality": ["[TODO — no definido aún]"],
-      "writing_style": "[TODO — no definido aún]",
-      "taboo_words": ["[TODO — no definido aún]"],
-      "signature_phrases": ["[TODO — no definido aún]"],
-      "hook_patterns": ["[TODO — no definido aún]"],
-      "_note": "A diferencia de CreaNovas, AI Leverest Academy todavía no tiene voz de marca documentada. No inventar personalidad/tono: completar con Cris antes de que 01_content_researcher o 02_content_strategist generen copy real para este brand."
+      "personality": [
+        "Estratégica y orientada a resultados (sintetizado a partir del posicionamiento y los mensajes aprobados).",
+        "Práctica y aplicable (respaldado por el enfoque de método, retos y herramientas listas para usar).",
+        "Clara y directa, sin hype tecnológico (criterio editorial recomendado a partir de los claims confirmados).",
+        "Didáctica y capacitadora: enseña a decidir cómo aplicar IA, no solo a probar herramientas (sintetizado)."
+      ],
+      "writing_style": "Español claro y directo para profesionales y dueños de negocio de habla hispana. Enfatizar problemas de trabajo reconocibles, decisiones prácticas, sistemas y resultados operativos. Explicar conceptos técnicos con lenguaje accesible y ejemplos concretos. Evitar promesas grandilocuentes y afirmaciones no demostradas. Mantener los nombres oficiales de métodos y recursos en inglés cuando corresponda.",
+      "taboo_words": [
+        "«bonos» para denominar los recursos incluidos; usar «herramientas», «recursos» o «kits listos para usar».",
+        "«54 horas» como duración del programa.",
+        "Afirmaciones absolutas como «automatiza todo», «IA que trabaja sola» o «resultados garantizados» sin evidencia.",
+        "Lenguaje que presente la acumulación de herramientas o prompts como el objetivo central."
+      ],
+      "signature_phrases": [
+        "No necesitas más herramientas. Necesitas un mejor sistema.",
+        "¿Tienes IA, pero sigues haciendo demasiado trabajo manual?",
+        "No aprendas solamente a usar más IA. Aprende a hacer que trabaje por ti.",
+        "Deja de usar IA. Aprende a dirigirla."
+      ],
+      "hook_patterns": [
+        "Contraste entre tener acceso a IA y seguir haciendo trabajo manual.",
+        "Reencuadre: el problema no es la falta de herramientas, sino la falta de un sistema.",
+        "Situación cotidiana → fricción operativa → oportunidad de leverage.",
+        "De tarea aislada a flujo de trabajo conectado.",
+        "De usuario de IA a persona que diseña, dirige y supervisa trabajo aumentado por IA."
+      ],
+      "_evidence_note": "Las frases anteriores provienen de mensajes y líneas de posicionamiento trabajadas en el proyecto. Los rasgos de personalidad son una síntesis editorial, no una investigación de percepción de marca."
     },
-
     "messaging_boundaries": [
-      "[TODO — no definido aún]"
-    ]
+      "No posicionar la Academia como un catálogo de herramientas, prompts o novedades de IA; el eje es aprender a conectar IA con tareas y procesos.",
+      "No prometer que la IA sustituirá por completo al profesional o que todos los procesos pueden automatizarse.",
+      "No afirmar ahorros de tiempo, ingresos, ROI o mejoras porcentuales específicos sin datos verificables y contexto.",
+      "No presentar la automatización como autonomía sin supervisión: el método incluye «delega con criterio».",
+      "No afirmar que el alumno necesita programar o tener conocimientos técnicos previos para iniciar el recorrido de Claude; la formación se ha planteado desde cero.",
+      "Distinguir las 15 horas de lecciones grabadas de las 3–5 horas adicionales de retos; estimación total de dedicación: 18–20 horas.",
+      "No llamar «bonos» a los recursos listos para usar.",
+      "No inventar testimonios, resultados de alumnos, certificaciones, acreditaciones, precios, descuentos, cupos o garantías que no estén documentados.",
+      "No asumir que todos los visitantes son empresarios, que tienen equipo a cargo o que usan Claude actualmente.",
+      "Separar claramente contenidos y funcionalidades de la Academia, del Lab y del blog."
+    ],
+    "visual_identity": {
+      "status": "Dirección visual de curso/landing definida en conversaciones; no equivale todavía a un manual corporativo completo validado.",
+      "colors": {
+        "background_primary": "#0B0D0F",
+        "background_secondary": "#14181C",
+        "surface": "#1C2228",
+        "accent": "#B8FF3D",
+        "claude_associated_accent": "Naranja / glow asociado visualmente a Claude; no se dispone de un código hexadecimal confirmado."
+      },
+      "style": "Premium dark, tecnológico y funcional; contraste alto, acento lima y referencias visuales sutiles al ecosistema Claude. No replicar el sistema visual de CreaNovas.",
+      "unknowns": [
+        "Tipografías oficiales",
+        "Escala tipográfica",
+        "Radios y sombras normalizados",
+        "Tokens completos para estados UI",
+        "Reglas de fotografía e ilustración"
+      ]
+    }
   },
-
   "icp": {
-    "primary_audience": "Audiencia B2C hispanohablante en LatAm (confirmado: tráfico B2C/LatAm, no enterprise — por eso se descartaron tools de visitor-ID tipo RB2B/Warmly/Clearbit para este proyecto)",
-    "platforms_active": ["Búsqueda orgánica / answer engines (SEO+AEO)"],
-
+    "primary_audience": "El ecosistema AI Leverest atiende dos segmentos diferenciados: B2C — profesionales y emprendedores hispanohablantes de LatAm interesados en aplicar IA a su trabajo o negocio, a través de AI Leverest Academy; y B2B — organizaciones SMB y corporativos, a través de AI Leverest Lab. El blog bilingüe es compartido y puede servir a ambos segmentos.",
+    "platforms_active": [
+      "Búsqueda orgánica / answer engines (SEO + AEO)",
+      "Blog bilingüe ES/EN compartido para Academy B2C y Lab B2B",
+      "Landing de AI Leverest Academy",
+      "AI Leverest Lab"
+    ],
+    "buyer_user_relationship": "B2C: se asume que comprador y usuario final suelen ser la misma persona, pero esta relación no ha sido validada con datos.",
     "psychographics": {
-      "core_desires": ["[TODO — no definido aún]"],
-      "primary_pain_points": ["[TODO — no definido aún]"],
-      "common_objections": ["[TODO — no definido aún]"],
-      "trigger_vocabulary": ["[TODO — no definido aún]"],
-      "_note": "Campos psicográficos sin validar. 01_content_researcher puede ayudar a poblarlos (VoC mining) una vez haya tráfico/comentarios/leads reales del blog o del formulario de captura existente."
+      "core_desires": [
+        "Aplicar IA a tareas y procesos reales, no quedarse en experimentar con herramientas.",
+        "Reducir trabajo manual y esfuerzo operativo.",
+        "Disponer de más tiempo para actividades profesionales o de negocio de mayor impacto.",
+        "Tomar mejores decisiones con apoyo de IA.",
+        "Aprender un método para elegir dónde aumentar, conectar, automatizar o delegar."
+      ],
+      "primary_pain_points": [
+        "Tener acceso a herramientas de IA y continuar realizando demasiado trabajo manual.",
+        "Usar herramientas de forma aislada, sin convertirlas en un sistema de trabajo.",
+        "No tener claridad sobre qué tareas o procesos conviene mejorar primero.",
+        "Dificultad para pasar de prompts o usos puntuales a workflows conectados y automatizaciones."
+      ],
+      "common_objections": [
+        "«Ya uso ChatGPT u otras herramientas; ¿qué aprenderé que sea distinto?»",
+        "«No sé si esto aplica a mi trabajo o negocio.»",
+        "«No tengo conocimientos técnicos o de programación.»",
+        "«No tengo tiempo para aprender otra herramienta o metodología.»",
+        "«¿Necesito pagar varias herramientas para implementar lo aprendido?»",
+        "«¿Claude es la única herramienta que voy a aprender a usar?»"
+      ],
+      "trigger_vocabulary": [
+        "trabajo manual",
+        "automatización",
+        "flujos de trabajo",
+        "workflows",
+        "conectar herramientas",
+        "delegar con criterio",
+        "productividad",
+        "ahorrar tiempo",
+        "decisiones",
+        "sistema",
+        "IA aplicada",
+        "Claude",
+        "AI leverage"
+      ],
+      "_evidence_note": "Los deseos y dolores son una síntesis de la propuesta de valor y de la pregunta de posicionamiento aprobada. Las objeciones y parte del vocabulario son hipótesis útiles para investigación y copy exploratorio; no equivalen a objeciones observadas de clientes."
+    },
+    "evidence_status": {
+      "observed_or_user_confirmed": [
+        "El blog.aileverest.online es un canal editorial compartido para AI Leverest Academy B2C y AI Leverest Lab B2B.",
+        "AI Leverest Academy se dirige a profesionales o emprendedores (B2C).",
+        "AI Leverest Lab se dirige a organizaciones SMB y corporativos (B2B).",
+        "Los posts pueden complementar ambas ofertas; el contenido especializado en un solo segmento será menos frecuente, aunque válido cuando corresponda."
+      ]
+    },
+    "audience_segments": {
+      "b2c_academy": {
+        "model": "B2C",
+        "audience": "Profesionales y emprendedores hispanohablantes, predominantemente en LatAm.",
+        "needs_supported_by_offer": [
+          "Aprender a aplicar IA en tareas y procesos individuales.",
+          "Pasar de usos aislados a workflows y automatizaciones prácticas.",
+          "Desarrollar criterio para detectar, potenciar, conectar, automatizar y delegar."
+        ],
+        "destination": "www.aileverest.online",
+        "evidence_status": "Segmento y descripción general confirmados por el proyecto; perfil demográfico y subsegmentos todavía no validados."
+      },
+      "b2b_lab": {
+        "model": "B2B",
+        "audience": "Organizaciones SMB y corporativos.",
+        "needs_supported_by_offer": [
+          "La oferta está dirigida a organizaciones; los problemas concretos, casos de uso, decisores y entregables aún deben documentarse."
+        ],
+        "destination": "https://lab.aileverest.online/",
+        "evidence_status": "Segmento organizacional y tipo de organización confirmados por Cris. No inventar buyer personas, funcionalidades, servicios ni resultados."
+      }
+    },
+    "editorial_audience_model": {
+      "shared_blog": "blog.aileverest.online atiende a ambos segmentos; no debe modelarse como un canal exclusivamente B2C.",
+      "post_classifications": [
+        "dual-purpose",
+        "B2C-primary",
+        "B2B-primary"
+      ],
+      "default_approach": "Buscar temas dual-purpose cuando exista una intersección real entre la aplicación individual y organizacional de IA.",
+      "specialized_content_frequency": "Los posts enfocados exclusivamente en B2C o B2B pueden existir, pero como opción menos frecuente; utilizarlos cuando la intención de búsqueda o la utilidad requiera profundidad específica.",
+      "guardrail": "Compartir tema no significa mezclar promesas. Diferenciar claramente la formación individual de Academy y la oferta organizacional de Lab."
     }
   }
 }

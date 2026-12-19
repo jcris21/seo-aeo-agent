@@ -17,7 +17,16 @@ posee (no dependencia del proveedor).
 
 ## 2. La Academia (aileverest.online) — infoproducto B2C
 **Qué es:** infoproducto/academia online sobre IA y automatización, con checkout vía Hotmart.
-**Currículo, promesa concreta, precio, duración:** TODO — no confirmados en este repo; no inventar.
+**Tagline:** "No necesitas más herramientas. Necesitas un mejor sistema."
+**Método (The AI Leverage Method™):** FIND (detecta oportunidades) → AUGMENT (potencia tareas) →
+CONNECT (conecta herramientas) → AUTOMATE (automatiza procesos) → DELEGATE (delega con criterio).
+**Estructura:** THINK — el método (1h grabada) + BUILD — Claude AI Workspace y su ecosistema (14h
+grabadas) = 15h grabadas; + 3–5h de retos de Masterclass; dedicación total estimada 18–20h (ritmo
+sugerido: ~1h L–V + 2h fin de semana). Formación desde cero, sin requisito técnico previo.
+**Recursos incluidos** (llamarlos "herramientas/recursos/kits", nunca "bonos"): AI Task Audit · 100+
+AI Workflows · Prompt→Workflow Converter · AI Automation Starter Kit · AI Agent Blueprint ·
+30-Minute First Win · AI Stack Decision Matrix · AI Use Case Vault.
+**Precio exacto, garantía, fechas de cohorte:** TODO — no confirmados en este repo; no inventar.
 **Captura de leads:** prioriza leads pasivos de la landing (visitantes que no inician checkout) sobre
 recuperación de carrito, nutridos vía Brevo/Mailerlite.
 
