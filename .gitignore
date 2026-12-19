@@ -22,6 +22,13 @@ data/gsc/*
 !data/gsc/.gitkeep
 data/serp/*
 !data/serp/.gitkeep
+# Mismo patrón, pero dentro de un perfil --site namespaced (ver docs/decisions.md D11)
+data/*/metrics/*
+!data/*/metrics/.gitkeep
+data/*/gsc/*
+!data/*/gsc/.gitkeep
+data/*/serp/*
+!data/*/serp/.gitkeep
 site/hugo/
 
 # Sistema

@@ -1,0 +1,11 @@
+slug,keyword,intent,icp_fit,business_value,status,score,notes
+que-es-ai-product-manager,qué es un ai product manager,informational,4,4,published,,"ya publicado en LeverestBlog (6 dic 2026, ES+EN); candidato a refresh/ampliación"
+que-es-un-agente-de-ia,qué es un agente de ia,informational,4,4,idea,,apela a ambas audiencias (Lab: términos del servicio; Academia: concepto base)
+como-saber-si-mi-empresa-necesita-un-agente-de-ia,cómo saber si mi empresa necesita un agente de ia,commercial,5,5,idea,,bottom-funnel Lab; intención de evaluar contratar
+piloto-de-ia-atascado-que-hacer,mi piloto de ia no pasó a producción qué hacer,commercial,5,5,idea,,"bottom-funnel Lab; coincide con ""rescate de pilotos"" del Lab"
+diferencia-entre-automatizacion-y-agente-de-ia,diferencia entre automatización y agente de ia,informational,4,3,idea,,conceptual; útil para ambas audiencias
+como-aprender-ia-sin-saber-programar,cómo aprender ia sin saber programar,informational,3,4,idea,,top-funnel Academia
+mcp-servidor-que-es-para-no-tecnicos,qué es un servidor mcp explicado simple,informational,3,3,idea,,término técnico del Lab explicado a audiencia no técnica
+rag-para-empresas-explicado,qué es rag y para qué le sirve a mi empresa,informational,4,4,idea,,conceptual Lab; evitar jerga sin explicar
+costo-de-contratar-una-agencia-de-ia,cuánto cuesta contratar una agencia de ia,commercial,5,5,idea,,"bottom-funnel Lab; NO incluir cifra de precio propia (ver context/entity-facts.md), solo marco de referencia del mercado"
+automatizar-atencion-al-cliente-con-ia,cómo automatizar la atención al cliente con ia,commercial,4,4,idea,,"coincide con práctica ""Digital Customer Experience"" del Lab"

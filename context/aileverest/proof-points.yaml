@@ -1,0 +1,13 @@
+# ÚNICAS afirmaciones/cifras que se pueden presentar como hechos. El lint bloquea cualquier "NN%"
+# que no esté aquí o en offer.md. Este archivo está deliberadamente vacío de cifras de negocio:
+# no hay ninguna confirmada todavía para AI Leverest (a diferencia de CreaNovas). No rellenar con
+# estimaciones o cifras "típicas" del sector — eso es exactamente lo que proof-points.yaml existe
+# para impedir.
+allowed_claims:
+  - "AI Leverest Academy opera tres propiedades: la Academia (aileverest.online, infoproducto con checkout en Hotmart), el Lab (lab.aileverest.online, agencia de ingeniería de IA aplicada) y un blog bilingüe ES/EN (blog.aileverest.online) que dirige tráfico a ambas."
+  - "El Lab de AI Leverest ofrece tres prácticas: AI & Intelligent Systems, AI-Powered Product Engineering, y Digital Customer Experience."
+  - "El Lab ofrece tres formas de contratación: asesoría liderada por ingeniería (2-5 semanas), rescate de pilotos atascados (2-4 semanas), e ingeniería de agentes de IA (1-2 semanas)."
+case_studies: []   # TODO: sin casos reales aprobados todavía (ver entity-facts.md). Las tarjetas
+                   # [BANCA]/[SALUD]/[FINTECH] del sitio en vivo son ejemplos, no clientes reales.
+quotes: []         # TODO
+third_party_profiles: []  # TODO

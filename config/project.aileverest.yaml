@@ -1,0 +1,104 @@
+# AI Leverest — single source of config for this site profile.
+# SCAFFOLD: generated as infrastructure so this engine can ALSO target blog.aileverest.online,
+# alongside (not instead of) the CreaNovas profile in config/project.yaml. See docs/decisions.md D11.
+# Anything marked TODO must be confirmed by Cris before publishing real content — see
+# brands/aileverest/* and context/aileverest/* for exactly what is and isn't confirmed yet.
+
+site:
+  brand: AI Leverest Academy
+  # Both properties this blog promotes. AEO probe + lint brand-mention checks use these terms;
+  # "no_solo_creanovas" is the reason this profile exists — it is NOT a replacement for creanovas.
+  brand_terms: ["AI Leverest", "AI Leverest Academy", "aileverest.online", "lab.aileverest.online", "blog.aileverest.online"]
+  domain: https://blog.aileverest.online                 # site identity (AEO probe, llms.txt) — NOT the post URL base, see posts_base_url
+  posts_base_url: https://blog.aileverest.online/es/posts # Hugo's defaultContentLanguageInSubdir=true puts even ES under /es/
+  posts_url_prefix: /es/posts                             # internal-link validation (known_paths) must match the real permalink
+  main_site: https://aileverest.online                    # Academy landing (infoproducto, checkout via Hotmart)
+  lab_site: https://lab.aileverest.online                 # Labs/agency site (agentic systems for other businesses)
+  language: es-LA                      # SPANISH ONLY for now. The blog is bilingual ES/EN, but lint/prompts here
+                                        # are calibrated for Spanish (see docs/porting.md "Límites actuales" and
+                                        # docs/roadmap.md); do not point this profile at content/en/posts until
+                                        # an English lint+prompt variant exists.
+  cta_url: ""                          # deliberately empty: LeverestBlog's layouts/_default/single.html already
+                                        # renders a fixed "Visitar el Lab" / "Visitar la Academia" CTA block on
+                                        # EVERY post (site.Params.labUrl / academyUrl) — the agent is not required
+                                        # to also drop an inline tracked CTA link. See evals/lint.py + D11.
+  author: AI Leverest Academy
+  summary: >-
+    Insights practicos de AI Product Management, automatizacion GTM y sistemas agenticos para
+    lideres B2B SaaS — el blog que alimenta tanto el Lab (agencia) como la Academia (infoproducto).
+
+# Destino de publicacion: blog Hugo bilingue (repo jcris21/LeverestBlog). Deploy automatico a Pages.
+# NOTA (verificado 2026-12-18 contra el repo real): el contrato con este blog NO es identico al de
+# CreaNovaBlog. Ver docs/publishing-aileverest.md para el detalle y las diferencias.
+publish:
+  target: hugo
+  blog_repo_path: ../LeverestBlog       # clon HERMANO de este repo (jcris21/LeverestBlog); si no existe se escribe en site/hugo/
+  posts_dir: content/es/posts           # SOLO espanol por ahora (ver site.language arriba)
+  default_image: /images/og-default.png
+  utm: {source: blog, medium: seo}      # sin efecto mientras site.cta_url este vacio
+  draft: false
+
+# ---- LLM routing (provider-agnostic); igual que creanovas: mock por defecto ----
+llm:
+  default: {provider: mock, model: mock}
+  stages:
+    brief: {}
+    draft: {}
+    judge: {}
+    aeo_probe:
+      provider: openai_compat
+      base_url: https://api.perplexity.ai
+      model: sonar
+      api_key_env: PERPLEXITY_API_KEY
+
+budgets:
+  max_calls_per_run: 20
+  max_output_tokens_per_run: 40000
+
+loop:
+  max_revisions: 2
+  pass_score: 4.0
+  min_score: 3
+
+eval:
+  min_words: 900
+  min_words_mock: 150
+  title_max_chars: 60
+  description_range: [100, 170]
+  capsule_words_range: [30, 70]
+  min_h2: 4
+  min_faq: 3
+  min_internal_links: 2
+  min_external_links: 2
+  faq_headings: ["Preguntas frecuentes", "FAQ"]
+  banned_phrases: ["revolucionario", "increible oportunidad", "increíble oportunidad", "garantizado", "metodo secreto", "método secreto", "sin esfuerzo", "en el mundo acelerado de hoy"]
+
+images:
+  words_per_image: 500
+  max_images: 5
+  min_section_words: 150
+  skip_headings: ["Preguntas frecuentes", "FAQ", "Cuándo NO", "Primeros pasos", "Fuentes", "Conclusión"]
+  aspect_ratios: ["1.91:1", "3:2", "3:4"]
+  # TODO sin verificar (gap conocido, ver docs/publishing-aileverest.md): LeverestBlog no tiene todavia
+  # un partial render-image.html ni la convencion de page-bundle cover.* de CreaNovaBlog; sus imagenes
+  # de cuerpo solo tienen `max-width:100%` dentro de un contenedor de 720px (static/css/style.css
+  # --max-w). display_max_px de abajo es una aproximacion a ese ancho, NO una medida confirmada
+  # contra una regla CSS dedicada como exige D6 para creanovas.
+  presets:
+    cover:    {ratio: "1.91:1", size: [1200, 630], display_max_px: 720, max_kb: 150}
+    inline:   {ratio: "3:2",    size: [780, 520],  display_max_px: 720, max_kb: 80}
+    portrait: {ratio: "3:4",    size: [600, 800],  display_max_px: 720, max_kb: 80}
+  alt_max_chars: 125
+  real_cases: []   # SIN casos reales confirmados todavia. Los ejemplos [BANCA]/[SALUD]/[FINTECH] que
+                   # se ven hoy en lab.aileverest.online son placeholders explicitos ("Tarjetas de
+                   # ejemplo: los casos reales las reemplazan al final del proyecto") — nunca citarlos
+                   # como reales en contenido generado.
+  forbid_in_prompt: ["photorealistic", "photo-realistic", "fotorrealista", "realistic photo", "text that says", "the words", "texto que diga", "headline"]
+
+research:
+  top_n_serp: 5
+  authority_tlds: [".gov", ".edu"]
+  # Lista de primera pasada (generica, sin research de competencia real todavia — ver roadmap.md):
+  authority_domains: [mckinsey.com, hbr.org, mit.edu, stanford.edu, nist.gov, oecd.org, wikipedia.org, anthropic.com, openai.com]
+  competitor_domains: []   # TODO: sin investigacion de competidores confirmada aun
+  ugc_domains: [reddit.com, quora.com, medium.com, linkedin.com, hackernews.com, news.ycombinator.com]

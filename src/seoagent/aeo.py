@@ -11,7 +11,7 @@ from .evals.lint import faq_pairs, split_frontmatter
 def build_schema(md: str, slug: str, cfg: dict) -> dict:
     fm, body = split_frontmatter(md)
     site = cfg["site"]
-    url = f"{site['domain']}/{slug}"
+    url = f"{site.get('posts_base_url', site['domain'])}/{slug}"
     today = dt.date.today().isoformat()
     graph = [{
         "@type": "Article",

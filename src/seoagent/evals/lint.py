@@ -100,10 +100,13 @@ def lint(md: str, *, keyword: str, ev: dict, cta_url: str, allowed_text: str, mo
                 path = path if path.endswith("/") else path + "/"
                 if path not in known_paths:
                     add("broken_internal_link", f"internal link does not exist in the blog: {u}")
-    if sum(1 for u in links if u.startswith("http") and not u.startswith(cta_url)) < ev["min_external_links"]:
+    if sum(1 for u in links if u.startswith("http") and not (cta_url and u.startswith(cta_url))) < ev["min_external_links"]:
         add("external_links", f"need >= {ev['min_external_links']} external citations")
-    if not any(u.startswith(cta_url) for u in links):
+    if cta_url and not any(u.startswith(cta_url) for u in links):
         add("cta", f"missing CTA link to {cta_url}")
+    # cta_url == "" is a deliberate per-site choice (see docs/decisions.md D11): some blog
+    # templates already render a fixed CTA block on every post, so the agent isn't required
+    # to also drop one inline.
 
     low = body.lower()
     for phrase in ev.get("banned_phrases", []):

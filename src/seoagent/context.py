@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from .config import read_yaml
+from .config import DEFAULT_SITE, read_yaml
 
 TRUNC = "\n…[truncated]"
 
@@ -15,8 +15,9 @@ class ContextPack:
     sources: tuple  # ({"path":..., "chars":...}, ...) — logged in traces to debug context rot
 
 
-def build_pack(root: Path, stage: str) -> ContextPack:
-    manifest = read_yaml(root / "context" / "manifest.yaml")
+def build_pack(root: Path, stage: str, site: str = DEFAULT_SITE) -> ContextPack:
+    manifest_path = root / "context" / "manifest.yaml" if site == DEFAULT_SITE else root / "context" / site / "manifest.yaml"
+    manifest = read_yaml(manifest_path)
     spec = (manifest.get("stages") or {}).get(stage)
     if spec is None:
         return ContextPack("", ())

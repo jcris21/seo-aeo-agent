@@ -34,7 +34,9 @@ def to_hugo_post(md: str, slug: str, cfg: dict) -> str:
     pairs = faq_pairs(body, heads)
     body = _strip_faq(body, heads)
     body = re.sub(r"^# .+\n+", "", body, count=1, flags=re.M)  # Hugo renders the title as H1
-    body = add_utm(body, cfg["site"]["cta_url"], slug, cfg.get("publish", {}).get("utm", {}))
+    cta_url = cfg["site"].get("cta_url", "")
+    if cta_url:  # sites with no inline CTA requirement (see evals/lint.py) have nothing to tag
+        body = add_utm(body, cta_url, slug, cfg.get("publish", {}).get("utm", {}))
     pub = cfg.get("publish", {})
     today = dt.date.today().isoformat()
     front = {

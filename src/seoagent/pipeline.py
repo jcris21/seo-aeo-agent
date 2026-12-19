@@ -8,7 +8,7 @@ import shutil
 from pathlib import Path
 
 from . import aeo, publish_hugo
-from .config import load_config, load_connectors
+from .config import DEFAULT_SITE, agents_dir, context_dir, data_dir, load_config, load_connectors, run_dir_for
 from .context import build_pack
 from .evals.judge import judge
 from .evals.lint import lint
@@ -19,40 +19,41 @@ BRIEF_KEYS = ("keyword", "intent", "title", "meta_description", "h2_outline", "f
               "information_gain", "internal_links", "cta")
 
 
-def read_backlog(root: Path) -> list[dict]:
-    with (root / "data" / "backlog.csv").open(encoding="utf-8", newline="") as fh:
+def read_backlog(root: Path, site: str = DEFAULT_SITE) -> list[dict]:
+    with (data_dir(root, site) / "backlog.csv").open(encoding="utf-8", newline="") as fh:
         return list(csv.DictReader(fh))
 
 
-def write_backlog(root: Path, rows: list[dict]) -> None:
-    with (root / "data" / "backlog.csv").open("w", encoding="utf-8", newline="") as fh:
+def write_backlog(root: Path, rows: list[dict], site: str = DEFAULT_SITE) -> None:
+    with (data_dir(root, site) / "backlog.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=FIELDS, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
 
 
-def set_status(root: Path, slug: str, status: str) -> None:
-    write_backlog(root, [{**r, "status": status} if r["slug"] == slug else r for r in read_backlog(root)])
+def set_status(root: Path, slug: str, status: str, site: str = DEFAULT_SITE) -> None:
+    write_backlog(root, [{**r, "status": status} if r["slug"] == slug else r for r in read_backlog(root, site)], site)
 
 
-def prompt(root: Path, name: str) -> str:
-    return (root / "agents" / f"{name}.md").read_text(encoding="utf-8")
+def prompt(root: Path, name: str, site: str = DEFAULT_SITE) -> str:
+    return (agents_dir(root, site) / f"{name}.md").read_text(encoding="utf-8")
 
 
-def make_harness(root: Path, slug: str) -> tuple[Harness, dict]:
-    cfg = load_config(root)
-    return Harness(cfg, load_connectors(root), root, root / "runs" / slug), cfg
+def make_harness(root: Path, slug: str, site: str = DEFAULT_SITE) -> tuple[Harness, dict]:
+    cfg = load_config(root, site)
+    return Harness(cfg, load_connectors(root), root, run_dir_for(root, site, slug)), cfg
 
 
-def known_paths(root: Path, cfg: dict) -> set[str]:
+def known_paths(root: Path, cfg: dict, site: str = DEFAULT_SITE) -> set[str]:
     """Internal URLs that really exist (published in backlog, or present in the blog clone / staging)."""
-    paths = {"/", "/posts/"}
-    paths |= {f"/posts/{r['slug']}/" for r in read_backlog(root) if r["status"] == "published"}
+    prefix = cfg.get("site", {}).get("posts_url_prefix", "/posts")
+    paths = {"/", f"{prefix}/"}
+    paths |= {f"{prefix}/{r['slug']}/" for r in read_backlog(root, site) if r["status"] == "published"}
     pub = cfg.get("publish", {})
     for base in ((root / pub.get("blog_repo_path", "")).resolve(), root / "site" / "hugo"):
         posts = base / pub.get("posts_dir", "content/posts")
         if posts.is_dir():
-            paths |= {f"/posts/{d.name}/" for d in posts.iterdir() if d.is_dir()}
+            paths |= {f"{prefix}/{d.name}/" for d in posts.iterdir() if d.is_dir()}
     return paths
 
 
@@ -74,14 +75,14 @@ def _classify(result: dict, keyword: str, rc: dict) -> dict:
             "authority": authority, "competitor": competitor, "kw_coverage": round(cover, 2)}
 
 
-def research(root: Path, limit: int = 20) -> list[dict]:
+def research(root: Path, limit: int = 20, site: str = DEFAULT_SITE) -> list[dict]:
     """Score backlog keywords from SERP evidence; persist the evidence for human review.
     weakness = 0.3*ugc + 0.3*(1 - keyword coverage in titles/urls) + 0.4*(1 - strong results)
     where 'strong' = authority domains or direct competitors."""
-    h, cfg = make_harness(root, "_research")
+    h, cfg = make_harness(root, "_research", site)
     rc = cfg["research"]
     out, scored, evidence = [], 0, {}
-    for row in read_backlog(root):
+    for row in read_backlog(root, site):
         if row["status"] != "idea" or scored >= limit:
             out.append(row)
             continue
@@ -99,14 +100,14 @@ def research(root: Path, limit: int = 20) -> list[dict]:
         out.append({**row, "score": score})
         scored += 1
     out.sort(key=lambda r: -float(r.get("score") or 0))
-    write_backlog(root, out)
-    (root / "data" / "metrics").mkdir(parents=True, exist_ok=True)
-    (root / "data" / "metrics" / "research_evidence.json").write_text(json.dumps(evidence, indent=2, ensure_ascii=False), encoding="utf-8")
+    write_backlog(root, out, site)
+    (data_dir(root, site) / "metrics").mkdir(parents=True, exist_ok=True)
+    (data_dir(root, site) / "metrics" / "research_evidence.json").write_text(json.dumps(evidence, indent=2, ensure_ascii=False), encoding="utf-8")
     return out
 
 
 # ---- stage 2: brief ----
-def brief(h: Harness, cfg: dict, row: dict) -> dict:
+def brief(h: Harness, cfg: dict, row: dict, site: str = DEFAULT_SITE) -> dict:
     serp = h.use_tool("brief", "serp_search", query=row["keyword"], n=cfg["research"]["top_n_serp"])
     pages = []
     for r in serp["results"][:3]:
@@ -114,13 +115,13 @@ def brief(h: Harness, cfg: dict, row: dict) -> dict:
             pages.append(h.use_tool("brief", "fetch_page", url=r["url"]))
         except Exception as exc:  # a blocked/slow competitor page must not kill the brief
             pages.append({"url": r["url"], "error": str(exc)[:120], "word_count": 0, "headings": []})
-    ctx = build_pack(h.root, "brief")
-    known = sorted(known_paths(h.root, cfg))
+    ctx = build_pack(h.root, "brief", site)
+    known = sorted(known_paths(h.root, cfg, site))
     user = (f"KEYWORD: {row['keyword']}\nINTENT HINT: {row['intent']}\n\n<context>\n{ctx.text}\n</context>\n\n"
             f"<serp source=\"{serp['source']}\">\n{json.dumps(serp['results'])}\n</serp>\n\n"
             f"<competitor_outlines>\n{json.dumps(pages)}\n</competitor_outlines>\n\n"
             f"<existing_posts>\n{json.dumps(known)}\n</existing_posts>")
-    data = h.call_json("brief", prompt(h.root, "briefer"), user, BRIEF_KEYS)
+    data = h.call_json("brief", prompt(h.root, "briefer", site), user, BRIEF_KEYS)
     data["internal_links"] = [u for u in data["internal_links"] if u in known and u != "/"]
     if "/posts/" not in data["internal_links"]:
         data["internal_links"].append("/posts/")  # the blog index always exists: guarantees >= 2 links while the blog is small
@@ -132,15 +133,16 @@ def brief(h: Harness, cfg: dict, row: dict) -> dict:
 
 
 # ---- stage 3-4: draft <-> evaluate loop ----
-def evaluate(h: Harness, cfg: dict, md: str, brief_data: dict) -> dict:
-    allowed = "\n".join((h.root / p).read_text(encoding="utf-8") for p in ("context/proof-points.yaml", "context/offer.md"))
-    issues = lint(md, keyword=brief_data["keyword"], ev=cfg["eval"], cta_url=cfg["site"]["cta_url"],
-                  allowed_text=allowed, mock=h.is_mock("draft"), known_paths=known_paths(h.root, cfg))
+def evaluate(h: Harness, cfg: dict, md: str, brief_data: dict, site: str = DEFAULT_SITE) -> dict:
+    cdir = context_dir(h.root, site)
+    allowed = "\n".join((cdir / p).read_text(encoding="utf-8") for p in ("proof-points.yaml", "offer.md"))
+    issues = lint(md, keyword=brief_data["keyword"], ev=cfg["eval"], cta_url=cfg["site"].get("cta_url", ""),
+                  allowed_text=allowed, mock=h.is_mock("draft"), known_paths=known_paths(h.root, cfg, site))
     result = {"lint": [i.__dict__ for i in issues], "judge": None, "passed": False}
     if issues:  # cheap gate first: don't pay the judge for an article that fails lint
         return result
-    ctx = build_pack(h.root, "judge")
-    result["judge"] = judge(h, prompt(h.root, "critic"), ctx.text, brief_data, md, cfg["loop"])
+    ctx = build_pack(h.root, "judge", site)
+    result["judge"] = judge(h, prompt(h.root, "critic", site), ctx.text, brief_data, md, cfg["loop"])
     result["passed"] = result["judge"]["passed"]
     return result
 
@@ -161,36 +163,36 @@ def strip_fence(text: str) -> str:
     return "\n".join(body).strip()
 
 
-def draft(h: Harness, brief_data: dict, feedback: list[str] | None, previous: str | None) -> str:
-    ctx = build_pack(h.root, "draft")
+def draft(h: Harness, brief_data: dict, feedback: list[str] | None, previous: str | None, site: str = DEFAULT_SITE) -> str:
+    ctx = build_pack(h.root, "draft", site)
     user = f"KEYWORD: {brief_data['keyword']}\n\n<context>\n{ctx.text}\n</context>\n\n<brief>\n{json.dumps(brief_data)}\n</brief>"
     if feedback and previous:
         user += "\n\n<previous_draft>\n" + previous + "\n</previous_draft>\n<fix_these>\n- " + "\n- ".join(feedback) + "\n</fix_these>"
-    return strip_fence(h.call("draft", prompt(h.root, "writer"), user, temperature=0.5, max_tokens=14000).text)
+    return strip_fence(h.call("draft", prompt(h.root, "writer", site), user, temperature=0.5, max_tokens=14000).text)
 
 
-def run_brief(root: Path, slug: str) -> dict:
-    h, cfg = make_harness(root, slug)
-    row = next((r for r in read_backlog(root) if r["slug"] == slug), None)
+def run_brief(root: Path, slug: str, site: str = DEFAULT_SITE) -> dict:
+    h, cfg = make_harness(root, slug, site)
+    row = next((r for r in read_backlog(root, site) if r["slug"] == slug), None)
     if row is None:
         raise SystemExit(f"slug not in backlog: {slug}")
-    data = brief(h, cfg, row)
-    set_status(root, slug, "briefed")
+    data = brief(h, cfg, row, site)
+    set_status(root, slug, "briefed", site)
     return data
 
 
-def run_article(root: Path, slug: str) -> dict:
-    h, cfg = make_harness(root, slug)
-    row = next((r for r in read_backlog(root) if r["slug"] == slug), None)
+def run_article(root: Path, slug: str, site: str = DEFAULT_SITE) -> dict:
+    h, cfg = make_harness(root, slug, site)
+    row = next((r for r in read_backlog(root, site) if r["slug"] == slug), None)
     if row is None:
         raise SystemExit(f"slug not in backlog: {slug}")
     bpath = h.run_dir / "brief.json"
-    brief_data = json.loads(bpath.read_text(encoding="utf-8")) if bpath.exists() else brief(h, cfg, row)
+    brief_data = json.loads(bpath.read_text(encoding="utf-8")) if bpath.exists() else brief(h, cfg, row, site)
     md, feedback, history = None, None, []
     for attempt in range(1, cfg["loop"]["max_revisions"] + 2):
-        md = draft(h, brief_data, feedback, md)
+        md = draft(h, brief_data, feedback, md, site)
         (h.run_dir / f"draft.v{attempt}.md").write_text(md, encoding="utf-8")
-        ev = evaluate(h, cfg, md, brief_data)
+        ev = evaluate(h, cfg, md, brief_data, site)
         (h.run_dir / f"eval.v{attempt}.json").write_text(json.dumps(ev, indent=2), encoding="utf-8")
         history.append(ev)
         if ev["passed"]:
@@ -201,14 +203,14 @@ def run_article(root: Path, slug: str) -> dict:
     aeo.dump(aeo.build_schema(md, slug, cfg), h.run_dir / "schema.json")
     state = {"slug": slug, "status": status, "attempts": len(history), "llm_calls": h.calls, "mock": h.is_mock("draft")}
     (h.run_dir / "status.json").write_text(json.dumps(state, indent=2), encoding="utf-8")
-    set_status(root, slug, "drafted" if status == "pass" else "needs_human")
+    set_status(root, slug, "drafted" if status == "pass" else "needs_human", site)
     return state
 
 
 # ---- stage 5: publish (human-approved) ----
-def publish(root: Path, slug: str, force: bool = False) -> Path:
-    cfg = load_config(root)
-    run = root / "runs" / slug
+def publish(root: Path, slug: str, force: bool = False, site: str = DEFAULT_SITE) -> Path:
+    cfg = load_config(root, site)
+    run = run_dir_for(root, site, slug)
     state = json.loads((run / "status.json").read_text(encoding="utf-8"))
     if state["mock"] and not force:
         raise SystemExit("refusing to publish MOCK output (use --force only for demos)")
@@ -224,5 +226,5 @@ def publish(root: Path, slug: str, force: bool = False) -> Path:
         shutil.copyfile(run / "final.md", dest)
         shutil.copyfile(run / "schema.json", out / f"{slug}.schema.json")
         aeo.write_llms_txt(root, cfg)
-    set_status(root, slug, "published")
+    set_status(root, slug, "published", site)
     return dest

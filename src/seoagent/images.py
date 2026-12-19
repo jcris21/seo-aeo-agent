@@ -10,6 +10,7 @@ import json
 import re
 from pathlib import Path
 
+from .config import DEFAULT_SITE, run_dir_for
 from .context import build_pack
 from .pipeline import make_harness, prompt
 
@@ -156,23 +157,23 @@ def _checklist(slug: str, slots: list[dict], issues: list[str], pl: dict) -> str
     return "\n".join(lines) + "\n"
 
 
-def _source_markdown(root: Path, slug: str, file: str | None) -> str:
-    path = Path(file) if file else root / "runs" / slug / "final.md"
+def _source_markdown(root: Path, slug: str, file: str | None, site: str = DEFAULT_SITE) -> str:
+    path = Path(file) if file else run_dir_for(root, site, slug) / "final.md"
     if not path.exists():
         raise SystemExit(f"no encuentro el artículo: {path} (usa --file para apuntar al .md)")
     return path.read_text(encoding="utf-8")
 
 
-def run_images(root: Path, slug: str, file: str | None = None) -> dict:
-    md = _source_markdown(root, slug, file)
-    h, cfg = make_harness(root, slug)
+def run_images(root: Path, slug: str, file: str | None = None, site: str = DEFAULT_SITE) -> dict:
+    md = _source_markdown(root, slug, file, site)
+    h, cfg = make_harness(root, slug, site)
     icfg = cfg["images"]
     pl = plan(md, icfg)
     front, body = split_front_matter(md)
-    ctx = build_pack(root, "images")
+    ctx = build_pack(root, "images", site)
     user = (f"SLUG: {slug}\n\n<context>\n{ctx.text}\n</context>\n\n<plan>\n{json.dumps(pl, ensure_ascii=False)}\n</plan>\n\n"
             f"<post>\nTÍTULO: {_title(front)}\n\n{body}\n</post>")
-    data = h.call_json("images", prompt(root, "image_director"), user, ("slots",), max_tokens=6000)
+    data = h.call_json("images", prompt(root, "image_director", site), user, ("slots",), max_tokens=6000)
     slots = [s for s in data["slots"] if isinstance(s, dict)]
     issues = lint_plan(slots, pl, icfg) if slots else ["no_slots: el director no devolvió imágenes (¿falta visual-style.md?)"]
     result = {"slug": slug, "passed": not issues, "issues": issues, "target_count": pl["target_count"],
