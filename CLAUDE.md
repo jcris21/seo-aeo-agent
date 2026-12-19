@@ -8,7 +8,7 @@ Motor agéntico local y agnóstico de LLM que investiga, redacta, evalúa y prep
 
 - **Multi-sitio (`--site`, ver D11):** este motor alimenta **dos** perfiles de blog, no uno solo:
   - `creanovas` (**default**; sin `--site` se usa este) — programa de tecnoemprendimiento con IA para hij@s de 10–17 años (oferta en `jcris21/CreanovasLP`) → blog Hugo `jcris21/CreaNovaBlog` → https://blog.creanovas.cc.
-  - `aileverest` (`--site aileverest`) — ecosistema AI Leverest: Academia (`aileverest.online`, infoproducto) + Lab (`lab.aileverest.online`, agencia de ingeniería de IA) → blog Hugo bilingüe `jcris21/LeverestBlog` → https://blog.aileverest.online (hoy solo se publica en español, ver roadmap). **Perfil sin voz/ICP validados todavía: no generar contenido real con un proveedor que no sea `mock` hasta que el fundador los confirme** (ver `context/aileverest/brand-voice.md`).
+  - `aileverest` (`--site aileverest`) — ecosistema AI Leverest: Academia (`aileverest.online`, infoproducto) + Lab (`lab.aileverest.online`, agencia de ingeniería de IA) → blog Hugo bilingüe `jcris21/LeverestBlog` → https://blog.aileverest.online (hoy solo se publica en español, ver roadmap). **Voz/ICP ya definidos y confirmados por Cris (2026-12-19, ver `context/aileverest/brand-voice.md` y `icp.md`) — ya se puede generar contenido real con un proveedor no-`mock`.** Sigue pendiente, por separado: `proof-points.yaml`/`entity-facts.md` del Lab casi vacíos (precios, garantías, casos de cliente) — regla no-negociable #4 sigue aplicando igual que para `creanovas`: ninguna cifra sin respaldo, aunque la voz ya esté lista.
   - Cada sitio no-default vive bajo una subcarpeta propia (`context/<site>/`, `agents/<site>/`, `data/<site>/`, `runs/<site>/`) y un `config/project.<site>.yaml`; el perfil `creanovas` no cambió ninguna ruta. Nunca asumas que un umbral, una cifra o un hecho de un perfil aplica al otro.
 - **Es un workflow, no un agente autónomo.** El LLM solo interviene donde hace falta juicio: `brief`, `draft`, `judge` e `images`. Investigación (scoring), lint, formato AEO, publicación y medición son reglas deterministas. Ver [`docs/decisions.md`](docs/decisions.md) (D1).
 
@@ -66,7 +66,7 @@ python -m seoagent --site aileverest research
 python -m seoagent --site aileverest run <slug>
 ```
 
-Por defecto el proveedor es `mock` (salida marcada `mock: true`, **no publicable** sin `--force`). Para contenido real, copia `.env.example` a `.env` y elige un LLM. Ver [`docs/operations.md`](docs/operations.md). **Para el sitio `aileverest`, no uses un proveedor real todavía** — ver "Perfil activo" arriba.
+Por defecto el proveedor es `mock` (salida marcada `mock: true`, **no publicable** sin `--force`). Para contenido real, copia `.env.example` a `.env` y elige un LLM. Ver [`docs/operations.md`](docs/operations.md). Para `aileverest`, la voz/ICP ya están definidos (ver "Perfil activo" arriba) — ya se puede usar un proveedor real igual que con `creanovas`.
 
 ## Flujo de un post
 
@@ -95,7 +95,7 @@ Detalle en [`docs/architecture.md`](docs/architecture.md), imágenes en [`docs/i
 - **Dos fuentes de marca.** `brands/creanovas/brand_icp.json` (capa compartida) y `context/*` (curado para el blog) pueden divergir, por ejemplo en palabras vetadas. No las "arregles" en silencio: ver D8.
 - **El juez y el writer usan hoy el mismo modelo** (Gemini 2.5 Flash). La política es que difieran; está pendiente (ver roadmap).
 - **`mock.py` no es site-aware.** Genera siempre contenido con sabor CreaNovas (slugs `/posts/...`, paleta `#FFC857`) sin importar `--site`; un `run --site aileverest` con `mock` pasa por el pipeline real pero el lint lo marca `needs_human` por enlaces internos que no existen en ese sitio. Es una limitación conocida del fixture de pruebas, no un bug (ver roadmap).
-- **No generar contenido real para `aileverest` con un proveedor que no sea `mock`** hasta que el fundador valide voz de marca e ICP (`context/aileverest/brand-voice.md`). Ver D11.
+- **`aileverest` ya puede usar un proveedor real** (voz/ICP validados por Cris 2026-12-19) — sigue aparte el gate de proof-points del Lab (precios/casos de cliente, regla no-negociable #4). Ver D11.
 
 ## Cuándo actualizar qué
 
