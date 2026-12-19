@@ -42,6 +42,7 @@ El blog es compartido, pero los ICP de las dos ofertas no son intercambiables.
 - Mantener el perfil B2C de Academy como un segmento propio.
 - Crear un segmento organizacional B2B para Lab, sin inventar todavía cargos, sectores, tamaño exacto, pains, buyer committee ni criterios de compra.
 - No fusionar ambos en un avatar genérico de «personas que quieren usar IA». Comparten territorio temático, pero pueden tener problemas, procesos de decisión y ofertas diferentes.
+- **El avatar de Lab no es uno solo entre ES y EN.** El contenido EN del Lab se dirige, adicionalmente, a empresas de Estados Unidos evaluando *nearshoring* de ingeniería de IA (equipo LatAm en el contexto de negocio del cliente de EE.UU.) — un ángulo que el contenido ES no tiene. Ver `brand_voice_guide.md` §1c y `brand_icp.json` → `icp.audience_segments.b2b_lab.language_differentiated_positioning`.
 
 ## 3. Modelo editorial del blog compartido
 

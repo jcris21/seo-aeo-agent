@@ -250,7 +250,14 @@
           "La oferta está dirigida a organizaciones; los problemas concretos, casos de uso, decisores y entregables aún deben documentarse."
         ],
         "destination": "https://lab.aileverest.online/",
-        "evidence_status": "Segmento organizacional y tipo de organización confirmados por Cris. No inventar buyer personas, funcionalidades, servicios ni resultados."
+        "evidence_status": "Segmento organizacional y tipo de organización confirmados por Cris. No inventar buyer personas, funcionalidades, servicios ni resultados.",
+        "language_differentiated_positioning": {
+          "en_only": "Nearshoring de ingeniería de IA a empresas de Estados Unidos: equipo LatAm trabajando en el contexto/huso horario de negocio de un cliente de EE.UU., como alternativa a contratar en EE.UU. o a offshoring tradicional.",
+          "es": "No usar el framing de nearshoring — la audiencia hispanohablante del blog no es el comprador de ese servicio.",
+          "confirmed_by": "Cris, 2026-12-19",
+          "evidence_status": "Confirmado que el ángulo y la audiencia (empresas de EE.UU.) existen. NO confirmado: tarifas, tamaño de equipo, modalidad de contrato, comparación de costos — no inventar.",
+          "implementation_status": "El blog hoy solo publica en español (ver config/project.aileverest.yaml); esta capa aplica cuando se active EN."
+        }
       }
     },
     "editorial_audience_model": {

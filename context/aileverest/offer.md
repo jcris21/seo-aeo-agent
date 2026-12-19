@@ -14,6 +14,9 @@ posee (no dependencia del proveedor).
 **Lo que NO venden (diferencial explícito del sitio):** wrappers de ChatGPT, decks de estrategia de seis meses sin software funcionando, dependencia del proveedor, precio por usuario.
 **Precio / garantía / plazos exactos:** TODO — el sitio los muestra como placeholder ("Pago único desde USD [X]"); no inventar una cifra en contenido.
 **Casos de cliente:** TODO — sin ninguno real aprobado todavía (ver entity-facts.md).
+**Nearshoring a USA (solo EN, no ES):** el contenido en inglés del Lab puede posicionarlo como servicio
+de nearshoring de ingeniería de IA para empresas de EE.UU. — confirmado por Cris, pero sin detalles
+operativos (tarifas/tamaño de equipo/modalidad) todavía; no aplica al blog ES actual (ver icp.md).
 
 ## 2. La Academia (aileverest.online) — infoproducto B2C
 **Qué es:** infoproducto/academia online sobre IA y automatización, con checkout vía Hotmart.

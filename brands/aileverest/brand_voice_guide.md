@@ -1,9 +1,10 @@
-# AI Leverest Academy — Brand Voice Guide
+# AI Leverest — Brand Voice Guide (Academy + Lab)
 
 > **Propósito:** guía operativa para crear contenido coherente con el ecosistema AI Leverest, que incluye AI Leverest Academy (B2C) y AI Leverest Lab (B2B).
 > **Jerarquía de evidencia:** los mensajes explícitamente trabajados/aprobados por Cris se consideran confirmados; los principios derivados se etiquetan como síntesis editorial. No convertir hipótesis sobre clientes en hechos.
+> **Nota de alcance (2026-12-19):** las secciones 1–11 de este documento se escribieron originalmente mirando sobre todo la oferta de Academy. La sección 1 cubre ahora ambas ofertas explícitamente — ver 1b para Lab y 1c para la diferencia de posicionamiento EN/ES, que es nueva información de Cris y todavía no estaba documentada.
 
-## 1. Esencia de marca
+## 1a. Esencia de marca — AI Leverest Academy (B2C)
 
 **AI Leverest Academy** enseña a profesionales y dueños de negocio de habla hispana a convertir la IA en una palanca práctica para su trabajo.
 
@@ -21,6 +22,29 @@ La marca no vende la idea de usar más herramientas por usar más herramientas. 
 > No aprendas solamente a usar más IA. Aprende a hacer que trabaje por ti.
 
 La expresión «hacer que trabaje por ti» debe explicarse como diseñar y dirigir tareas y flujos con IA, no como promesa de autonomía total o ausencia de supervisión.
+
+## 1b. Esencia de marca — AI Leverest Lab (B2B)
+
+**AI Leverest Lab** es una agencia de ingeniería de IA para organizaciones SMB y corporativos (ver `offer.md` / `brand_icp.json` para alcance de producto).
+
+**Tagline ya confirmado (sitio real, `lab.aileverest.online`):**
+> Agencia IA que apalanca 5x tu operación.
+
+**Promesa:** diagnostican dónde la IA paga, construyen con ingenieros dentro del equipo del cliente; de la estrategia a un sistema en producción que el cliente posee (no dependencia del proveedor). Tres formas de contratar: asesoría liderada por ingeniería (2–5 semanas) · rescate de pilotos atascados (2–4 semanas) · ingeniería de agentes de IA (1–2 semanas).
+
+**No tratar el Lab como una extensión del curso de Academy.** Es una oferta de servicio B2B con su propio tagline y promesa, distinta del lenguaje de "método"/"aprender" de Academy. El contenido del blog que es `B2B-primary` debe hablar en términos de diagnóstico, ingeniería, producción y propiedad del sistema — no de "lecciones" ni "retos".
+
+## 1c. Posicionamiento diferenciado por idioma (EN vs ES) — NUEVO, confirmado por Cris (2026-12-19)
+
+El blog es bilingüe (ES/EN), pero **el contenido en inglés del Lab tiene una capa de posicionamiento adicional que el contenido en español NO tiene:**
+
+> **Nearshoring de ingeniería de IA a USA.** Los posts en inglés sobre el Lab pueden (y deben, cuando el tema lo permita) posicionar a AI Leverest Lab como un servicio de *nearshoring* de ingeniería de IA para empresas de Estados Unidos — es decir, equipo de ingeniería LatAm trabajando en el huso horario/contexto de negocio de un cliente estadounidense, como alternativa a contratar en EE.UU. o a offshoring tradicional (India/Europa del Este).
+
+**Reglas para esta capa:**
+- Esta angulación **es exclusiva de EN**. El contenido en español NO debe usar el framing de nearshoring (la audiencia hispanohablante/LatAm del blog en español no es el comprador de un servicio de nearshoring hacia USA — sería un mensaje mal dirigido).
+- Es una **capa de posicionamiento adicional**, no un reemplazo del tagline/promesa del Lab de la sección 1b — ambos coexisten en EN.
+- **No inventar** detalles operativos del nearshoring (zona horaria exacta de trabajo, tamaño de equipo, modalidad de contrato, tarifas, comparación de costos frente a contratar en EE.UU.) hasta que Cris los confirme — hoy solo está confirmado que el ángulo existe y a quién se dirige (empresas de EE.UU.).
+- **Estado de implementación:** el blog hoy solo publica en español (`config/project.aileverest.yaml` marca la versión EN como no-wired todavía — ver roadmap). Esta sección queda documentada para cuando se active EN, no para generar contenido EN ya mismo.
 
 ## 2. Arquitectura de ofertas y audiencia editorial
 
@@ -175,3 +199,4 @@ No inventar tipografías, escalas, radios, sombras ni tokens adicionales. No reu
 6. No crear copy final de claims comerciales basados únicamente en objeciones hipotéticas.
 7. Para artículos SEO/AEO, priorizar precisión, utilidad y respuestas verificables sobre densidad artificial de keywords.
 8. Cuando un dato del producto no esté documentado, omitirlo o marcarlo como pendiente; no completarlo por intuición.
+9. El ángulo de nearshoring de ingeniería de IA a USA (ver 1c) solo aplica a contenido EN del Lab — nunca usarlo en ES, y no inventar detalles operativos (tarifas, tamaño de equipo, modalidad) más allá de que el servicio y la audiencia (empresas de EE.UU.) están confirmados.

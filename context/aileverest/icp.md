@@ -13,6 +13,10 @@ usuario final son la misma persona, buyer committee, criterios de compra, canal 
 **Dolores que el propio sitio nombra:** "funciona en la demo y se rompe en la operación diaria"; "la
 visión está aprobada y nada está en producción"; "lo simple ya está automatizado, los flujos valiosos
 entre áreas siguen dependiendo de excepciones".
+**EN ≠ ES para el Lab (confirmado por Cris, 2026-12-19):** el contenido EN del Lab tiene una capa
+adicional — nearshoring de ingeniería de IA a empresas de EE.UU. (equipo LatAm en contexto de negocio
+del cliente). Solo aplica a EN, nunca a ES. Hoy no aplica a lo que se genera (blog solo publica ES);
+queda documentado para cuando se active EN. No inventar tarifas/tamaño de equipo/modalidad.
 
 ## Audiencia 2 — Academia (B2C): quien querría aplicar IA a su trabajo o negocio por su cuenta
 **Confirmado:** hispanohablante, foco LatAm, profesionales y dueños de negocio. Programa: The AI
