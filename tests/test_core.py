@@ -98,3 +98,57 @@ def test_strip_fence_drops_chatter_before_and_after():
     raw = "Aquí está el artículo:\n\n---\n\n```markdown\n---\ntitle: x\n---\n\ncuerpo\n```\n\nNotas: cambié 6 cosas."
     out = strip_fence(raw)
     assert out.startswith("---\ntitle: x") and out.endswith("cuerpo") and "Notas" not in out
+
+
+def _with_title(md: str, title: str) -> str:
+    lines = md.splitlines()
+    return "\n".join(f'title: "{title}"' if ln.startswith("title:") else ln for ln in lines)
+
+
+def test_lint_keyword_match_ignores_punctuation_and_case():
+    # A search query has no punctuation; a natural title does ("producción: qué hacer").
+    kw = "mi piloto de ia no pasó a producción qué hacer"
+    md = _with_title(_article(KW), "Mi piloto de IA no pasó a producción: qué hacer")
+    codes = {i.code for i in lint(md, keyword=kw, ev=CFG["eval"], cta_url=CFG["site"]["cta_url"], allowed_text="", mock=True)}
+    assert "title_kw" not in codes
+
+
+def test_lint_keyword_still_required_in_title():
+    kw = "mi piloto de ia no pasó a producción qué hacer"
+    md = _with_title(_article(KW), "Rescate de pilotos de IA atascados")
+    codes = {i.code for i in lint(md, keyword=kw, ev=CFG["eval"], cta_url=CFG["site"]["cta_url"], allowed_text="", mock=True)}
+    assert "title_kw" in codes
+
+
+def _with_cover(md: str, cover: str) -> str:
+    out = []
+    for ln in md.splitlines():
+        out.append(ln)
+        if ln.startswith("title:"):
+            out.append(f'cover: "{cover}"')
+    return "\n".join(out)
+
+
+def test_hugo_cover_sets_og_image_from_page_bundle():
+    from seoagent.publish_hugo import to_hugo_post
+    cfg = load_config(ROOT, "aileverest")
+    post = to_hugo_post(_with_cover(_article(KW), "mi-post-portada.webp"), "mi-post", cfg)
+    front = yaml.safe_load(post.split("---")[1])
+    assert front["images"] == ["https://blog.aileverest.online/es/posts/mi-post/mi-post-portada.webp"]
+    assert "cover" not in front
+
+
+def test_hugo_without_cover_keeps_default_image():
+    from seoagent.publish_hugo import to_hugo_post
+    cfg = load_config(ROOT, "aileverest")
+    front = yaml.safe_load(to_hugo_post(_article(KW), "mi-post", cfg).split("---")[1])
+    assert front["images"] == [cfg["publish"]["default_image"]]
+
+
+def test_hugo_cover_without_posts_base_url_uses_site_relative_path():
+    # creanovas no define posts_base_url: la ruta sale de posts_dir (content/posts -> /posts)
+    from seoagent.publish_hugo import to_hugo_post
+    cfg = load_config(ROOT)
+    assert "posts_base_url" not in cfg["site"]
+    front = yaml.safe_load(to_hugo_post(_with_cover(_article(KW), "c.webp"), "mi-post", cfg).split("---")[1])
+    assert front["images"] == ["/posts/mi-post/c.webp"]

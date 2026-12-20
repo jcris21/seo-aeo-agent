@@ -8,8 +8,43 @@ import json
 import os
 from pathlib import Path
 
-from . import images, measure, pipeline, publish_hugo
+from . import images, images_publish, measure, pipeline, publish_hugo
 from .config import DEFAULT_SITE, agents_dir, context_dir, data_dir, load_config, load_connectors, project_root, run_dir_for, stage_spec
+
+
+def _pairs(items: list[str] | None, flag: str) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for item in items or []:
+        key, sep, value = item.partition("=")
+        if not sep or not key.strip() or not value.strip():
+            raise SystemExit(f"{flag} espera CLAVE=VALOR (recibí {item!r})")
+        out[key.strip()] = value.strip()
+    return out
+
+
+def _images_publish(root, args, site: str) -> None:
+    if args.dry_run and (args.publish or args.pr):
+        raise SystemExit("images-publish: --dry-run no se combina con --publish/--pr")
+    try:
+        rep = images_publish.apply_images(root, args.slug, site, mapping=_pairs(args.map, "--map"),
+                                          alts=_pairs(args.alt, "--alt"), dry_run=args.dry_run)
+    except images_publish.ApplyError as exc:
+        raise SystemExit(f"images-publish: NO se escribió nada.\n{exc}")
+    print(f"{'DRY-RUN ' if args.dry_run else ''}OK [{site}] {args.slug} -> {rep['dest']}")
+    for s in rep["slots"]:
+        extra = f" {s['size'][0]}x{s['size'][1]} {s['kb']} KB" if "kb" in s else ""
+        print(f"  {s['slot_id']} {s['preset']:6s} {s['source']} -> {s['file']}{extra}")
+    for issue in rep["plan_issues"]:
+        print(f"  aviso del plan: {issue}")
+    if args.dry_run or not (args.publish or args.pr):
+        return
+    dest = pipeline.publish(root, args.slug, False, site)
+    problems = images_publish.verify_bundle(dest)
+    if problems:
+        raise SystemExit("images-publish: el post quedó escrito pero NO se abrió PR:\n" + "\n".join(problems))
+    print(dest)
+    if args.pr:
+        print(publish_hugo.open_pr(root, load_config(root, site), args.slug))
 
 
 def _doctor(root, site: str) -> int:
@@ -57,6 +92,13 @@ def main(argv: list[str] | None = None) -> int:
     ip.add_argument("--preset", required=True, help="cover | inline | portrait (see images.presets in config/project.yaml)")
     ip.add_argument("--zoom", type=float, default=1.0, help=">1 crops closer on the subject")
     ip.add_argument("--focus", type=float, nargs=2, default=(0.5, 0.5), metavar=("X", "Y"), help="crop centre as fractions 0-1")
+    ipub = sub.add_parser("images-publish", help="originales -> WebP en el blog correcto + imágenes en final.md (todo o nada)")
+    ipub.add_argument("slug")
+    ipub.add_argument("--map", action="append", metavar="SLOT=ARCHIVO", help="original de un slot (si no se llama s1.png, s2.jpg, cover.png)")
+    ipub.add_argument("--alt", action="append", metavar="SLOT=TEXTO", help="reemplaza el alt_es del plan")
+    ipub.add_argument("--dry-run", action="store_true", help="solo valida y muestra qué haría; no escribe nada")
+    ipub.add_argument("--publish", action="store_true", help="además escribe index.md en el blog (como `publish`)")
+    ipub.add_argument("--pr", action="store_true", help="además abre el PR (implica --publish; HUMANO revisa; solo si el usuario lo pide)")
     m = sub.add_parser("measure")
     m.add_argument("--gsc", required=True, help="path to a GSC export CSV, relative to project root")
     sub.add_parser("aeo-probe")
@@ -90,6 +132,10 @@ def main(argv: list[str] | None = None) -> int:
         print(dest)
         if args.pr:
             print(publish_hugo.open_pr(root, load_config(root, site), args.slug))
+    elif args.cmd == "images-publish":
+        if args.pr:
+            args.publish = True
+        _images_publish(root, args, site)
     elif args.cmd == "measure":
         ddir = data_dir(root, site)
         opps = measure.opportunities(measure.read_gsc(root / args.gsc))

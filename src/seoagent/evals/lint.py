@@ -43,6 +43,12 @@ def faq_pairs(body: str, headings: tuple = FAQ_HEADINGS) -> list[tuple[str, str]
     return pairs
 
 
+def _norm(text: str) -> str:
+    """Lowercase, drop punctuation, collapse whitespace (accents are kept).
+    A search query has no punctuation but a natural title does, so 'a: b' must match 'a b'."""
+    return " ".join(re.sub(r"[^\w\s]", " ", text.lower()).split())
+
+
 def lint(md: str, *, keyword: str, ev: dict, cta_url: str, allowed_text: str, mock: bool = False, known_paths: set | None = None) -> list[Issue]:
     fm, body = split_frontmatter(md)
     issues: list[Issue] = []
@@ -50,12 +56,12 @@ def lint(md: str, *, keyword: str, ev: dict, cta_url: str, allowed_text: str, mo
     def add(code: str, msg: str) -> None:
         issues.append(Issue(code, msg))
 
-    kw = keyword.lower()
+    kw = _norm(keyword)
     title, desc = str(fm.get("title", "")), str(fm.get("description", ""))
 
     if not title or len(title) > ev["title_max_chars"]:
         add("title_len", f"title must exist and be <= {ev['title_max_chars']} chars (now {len(title)})")
-    if kw not in title.lower():
+    if kw not in _norm(title):
         add("title_kw", "target keyword missing from title")
     lo, hi = ev["description_range"]
     if not lo <= len(desc) <= hi:
@@ -69,7 +75,7 @@ def lint(md: str, *, keyword: str, ev: dict, cta_url: str, allowed_text: str, mo
     h1s = re.findall(r"^# (.+)$", body, re.M)
     if len(h1s) != 1:
         add("h1_count", f"exactly one H1 required (found {len(h1s)})")
-    elif kw not in h1s[0].lower():
+    elif kw not in _norm(h1s[0]):
         add("h1_kw", "target keyword missing from H1")
 
     after_h1 = re.split(r"^# .+$", body, maxsplit=1, flags=re.M)[-1]
@@ -78,7 +84,7 @@ def lint(md: str, *, keyword: str, ev: dict, cta_url: str, allowed_text: str, mo
     clo, chi = ev["capsule_words_range"]
     if not clo <= words(capsule) <= chi:
         add("capsule", f"answer capsule (first paragraph) must be {clo}-{chi} words (now {words(capsule)})")
-    if kw not in " ".join(body.split()[:100]).lower():
+    if kw not in _norm(" ".join(body.split()[:100])):
         add("kw_first_100", "keyword missing from first 100 words")
 
     if len(re.findall(r"^## ", body, re.M)) < ev["min_h2"]:

@@ -28,6 +28,20 @@ def add_utm(body: str, cta_url: str, slug: str, utm: dict) -> str:
     return pattern.sub(lambda m: f"]({m.group(1)}{tag})", body)
 
 
+def _og_image(fm: dict, slug: str, cfg: dict) -> str:
+    """og:image del post. Un `cover: <archivo>` opcional en el front matter del draft apunta a un recurso del
+    page bundle (junto a index.md). Con `site.posts_base_url` la URL es absoluta; si no, relativa al sitio
+    (content/posts -> /posts, content/es/posts -> /es/posts). Sin `cover`, la imagen por defecto."""
+    pub = cfg.get("publish", {})
+    cover = fm.get("cover")
+    if not cover:
+        return pub.get("default_image", "/images/og-default.png")
+    base = str(cfg.get("site", {}).get("posts_base_url", "")).rstrip("/")
+    if not base:
+        base = "/" + str(pub.get("posts_dir", "content/posts")).strip("/").removeprefix("content/")
+    return f"{base}/{slug}/{cover}"
+
+
 def to_hugo_post(md: str, slug: str, cfg: dict) -> str:
     fm, body = split_frontmatter(md)
     heads = tuple(cfg.get("eval", {}).get("faq_headings", FAQ_HEADINGS))
@@ -43,7 +57,7 @@ def to_hugo_post(md: str, slug: str, cfg: dict) -> str:
         "title": fm["title"], "date": today, "lastmod": today,
         "description": fm["description"], "summary": fm["summary"],
         "tags": list(fm["tags"]), "categories": list(fm["categories"]),
-        "images": [pub.get("default_image", "/images/og-default.png")],
+        "images": [_og_image(fm, slug, cfg)],
         "faq": [{"question": q, "answer": a} for q, a in pairs],
     }
     if pub.get("draft"):
@@ -67,14 +81,41 @@ def write_post(root: Path, cfg: dict, slug: str, post_md: str) -> Path:
     return dest
 
 
+def _run_git(base: Path, *args: str, check: bool = True) -> str:
+    out = subprocess.run(["git", *args], cwd=base, capture_output=True, text=True, encoding="utf-8")
+    if check and out.returncode != 0:
+        raise SystemExit(f"git {' '.join(args)} falló: {(out.stderr or out.stdout).strip()}")
+    return out.stdout.strip()
+
+
+def _gh_pr_create(base: Path) -> str:
+    out = subprocess.run(["gh", "pr", "create", "--base", "main", "--fill"], cwd=base, capture_output=True,
+                         text=True, encoding="utf-8")
+    if out.returncode != 0:
+        raise SystemExit(f"gh pr create falló (la rama ya se subió; abre el PR a mano o reintenta): "
+                         f"{(out.stderr or out.stdout).strip()}")
+    return out.stdout.strip()
+
+
 def open_pr(root: Path, cfg: dict, slug: str) -> str:
-    """Branch + commit + push + PR in the blog repo. Outward-facing: only runs on explicit --pr."""
+    """Rama + commit + push + PR en el repo del blog. Hacia afuera: solo corre con --pr explícito.
+    Exige estar en main y al día, no pisa ramas existentes y SIEMPRE devuelve el clon a main (así varios
+    PRs seguidos no quedan apilados)."""
     base, is_repo = blog_base(root, cfg)
     if not is_repo:
-        raise SystemExit(f"blog clone not found at {cfg['publish']['blog_repo_path']}; clone jcris21/CreaNovaBlog there first")
-    path = f"{cfg['publish']['posts_dir']}/{slug}"
-    for cmd in (["git", "checkout", "-b", f"seo/{slug}"], ["git", "add", path],
-                ["git", "commit", "-m", f"content: add post {slug}"], ["git", "push", "-u", "origin", f"seo/{slug}"]):
-        subprocess.run(cmd, cwd=base, check=True)
-    out = subprocess.run(["gh", "pr", "create", "--base", "main", "--fill"], cwd=base, check=True, capture_output=True, text=True)
-    return out.stdout.strip()
+        raise SystemExit(f"no encuentro el clon del blog en {cfg['publish']['blog_repo_path']}; clónalo ahí primero")
+    branch, path = f"seo/{slug}", f"{cfg['publish']['posts_dir']}/{slug}"
+    current = _run_git(base, "rev-parse", "--abbrev-ref", "HEAD")
+    if current != "main":
+        raise SystemExit(f"el clon del blog está en la rama {current!r}, no en main; vuelve a main antes de abrir el PR")
+    _run_git(base, "pull", "--ff-only", "origin", "main")
+    if _run_git(base, "branch", "--list", branch) or _run_git(base, "ls-remote", "--heads", "origin", branch):
+        raise SystemExit(f"la rama {branch} ya existe (local o remota); revisa el PR existente o bórrala")
+    try:
+        _run_git(base, "checkout", "-b", branch)
+        _run_git(base, "add", path)
+        _run_git(base, "commit", "-m", f"content: add post {slug}")
+        _run_git(base, "push", "-u", "origin", branch)
+        return _gh_pr_create(base)
+    finally:
+        _run_git(base, "checkout", "main", check=False)
