@@ -35,7 +35,7 @@ Motor agéntico local y agnóstico de LLM que investiga, redacta, evalúa y prep
 | `src/seoagent/` | Código: `cli`, `pipeline`, `harness`, `context`, `llm`, `mock`, `aeo`, `measure`, `images`, `publish_hugo`, `evals/`, `tools/`. `config.py` trae los helpers de rutas multi-sitio (`context_dir`, `agents_dir`, `data_dir`, `run_dir_for`) | Cambia la lógica |
 | `data/` / `data/<site>/` | `backlog.csv` (temas priorizados), `aeo_queries.csv` (preguntas a sondear); `gsc/`, `serp/`, `metrics/` son locales e ignorados | Nuevo tema o consulta, de cualquier sitio |
 | `memory/learnings.md` / `memory/<site>/learnings.md` | Aprendizajes acumulados (solo se añaden; el writer ve las últimas 40 líneas) | Tras publicar y medir, por sitio |
-| `tests/` | 35 tests offline (`mock`), todos contra el perfil `creanovas` por defecto (sin `--site`); `conftest.py` aísla del `.env` | Siempre que cambies código |
+| `tests/` | 55 tests offline (`mock`), todos contra el perfil `creanovas` por defecto (sin `--site`); `conftest.py` aísla del `.env` | Siempre que cambies código |
 | `brands/`, `skills/` | **Capa compartida** con `Content-agentic-system` y LinkedinOS: contexto de marca/ICP e investigación genérica (incluye `brands/aileverest/`, que no es lo mismo que `context/aileverest/` — ver D8) | Ver [`docs/decisions.md`](docs/decisions.md) (D8) |
 | `runs/` / `runs/<site>/` | Salidas por post (`brief.json`, `draft.vN.md`, `eval.vN.json`, `images.json`, `status.json`). **Ignorado por git** | Nunca se versiona |
 
@@ -51,11 +51,12 @@ python -m seoagent research                     # puntúa y prioriza el backlog 
 python -m seoagent run <slug>                   # brief → draft → lint + judge (≤2 revisiones)
 python -m seoagent images <slug>                # cuántas imágenes, dónde, y prompts (Nano Banana)
 python -m seoagent images-process SRC DST.webp --preset cover|inline|portrait [--zoom Z --focus X Y]
+python -m seoagent images-publish <slug> [--dry-run|--publish|--pr]   # originales (s1.png, s2.png en runs/.../originals/) -> WebP en el blog + enlaces en final.md; todo o nada
 python -m seoagent publish <slug>               # escribe content/posts/<slug>/index.md en el clon del blog
 python -m seoagent publish <slug> --pr          # rama seo/<slug> + push + PR (HUMANO revisa; solo si el usuario lo pide)
 python -m seoagent measure --gsc data/gsc/queries.csv
 python -m seoagent aeo-probe
-pytest -q                                       # 35 tests, sin red
+pytest -q                                       # 55 tests, sin red
 ```
 
 `--site <nombre>` va ANTES del subcomando y funciona con todos los comandos de arriba (default: `creanovas`, sin bandera):
@@ -88,7 +89,7 @@ Detalle en [`docs/architecture.md`](docs/architecture.md), imágenes en [`docs/i
 
 - **Proveedor `cli` (`claude -p`) en Windows** falla con prompts largos. Para corridas reales usa un proveedor de API (`gemini`, `openai_compat`, `anthropic`).
 - **Gemini** se usa por el endpoint compatible con OpenAI (`LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-2.5-flash`, `LLM_API_KEY` en `.env`). Los modelos de **imagen** de Google devuelven 429 en el plan gratuito (límite 0): el paso `images` solo escribe prompts y las imágenes se generan a mano.
-- **`publish` no copia imágenes ni escribe `cover_alt`** (el front matter sale con `images: [default_image]`). Ese paso es manual; ver [`docs/images.md`](docs/images.md). Pon las imágenes en la carpeta del post **antes** de `--pr` para que viajen en el mismo PR.
+- **`publish` por sí solo no copia imágenes** (el front matter sale con `images: [default_image]`). Usa `images-publish <slug>` **antes** de `publish --pr` para que las imágenes viajen en el mismo PR (ver [`docs/images.md`](docs/images.md)). Pide las interiores en 3:2. El blog no usa `cover_alt`.
 - **Acoplamiento con el CSS del blog:** `images.presets.*.display_max_px` debe coincidir con los anchos de `static/css/style.css` del blog. Si cambias uno, cambia el otro. Hoy se mantiene a mano (ver [`docs/roadmap.md`](docs/roadmap.md)).
 - **Los tests no deben tocar un LLM real.** `tests/conftest.py` fuerza `mock`; no lo quites.
 - **Borradores con cercas de código** (```` ```markdown ````) se limpian con `strip_fence`; si un modelo nuevo rompe el formato, empieza por ahí.

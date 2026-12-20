@@ -10,6 +10,29 @@ Decide **cuántas imágenes merece un post, dónde van y cómo se piden**, y dej
 4. **Colocación:** deja los `.webp` junto al post (`content/posts/<slug>/`), y en el front matter pon `images: [/posts/<slug>/cover.webp]` y `cover_alt: "..."`. Las interiores van en el cuerpo como `![alt](archivo.webp)`.
 5. **Verificación:** compila el blog con Hugo y revisa el HTML (dimensiones, `og:image`). No se hacen pruebas visuales automatizadas de proporciones: las medidas son fijas (D10).
 
+### Camino corto: un solo comando (`images-publish`)
+
+Para los pasos 3–4 (y, si se pide, la publicación) hay un comando predefinido, igual para ambos sitios; el blog correcto sale de `--site` y de `publish.blog_repo_path`:
+
+```powershell
+# 1) deja los originales como runs/[<site>/]<slug>/originals/s1.png, s2.png ... (s1 = portada; también vale cover.png)
+python -m seoagent --site aileverest images-publish <slug> --dry-run    # valida y muestra qué haría; no escribe nada
+python -m seoagent --site aileverest images-publish <slug>              # WebP al blog + cover/imágenes en final.md
+python -m seoagent --site aileverest images-publish <slug> --publish    # además escribe index.md y verifica que no falte ninguna imagen
+python -m seoagent --site aileverest images-publish <slug> --pr         # además abre el PR (HUMANO revisa; solo si el usuario lo pide)
+```
+
+Opciones: `--map s2=archivo.jpg` si un original no se llama como su slot, `--alt s1="texto"` para reemplazar el `alt_es` del plan.
+Es **todo o nada**: valida primero (post en `pass` y no mock, un original por slot, alt ≤ `alt_max_chars`, encabezados presentes) y solo después procesa en un directorio temporal, copia al blog y reescribe `final.md` de forma atómica; si algo falla, limpia lo copiado y no toca el draft. Es idempotente (repetirlo no duplica imágenes). `--pr` exige que el clon del blog esté en `main`, lo sincroniza, no pisa una rama existente y siempre vuelve a `main` al terminar.
+
+## Lecciones (aileverest, 2026-12-20)
+
+1. **Pide las interiores en 3:2, no en 16:9.** Recortar 16:9 a 3:2 pierde ~16 % del ancho; en diagramas anchos se cortan los extremos y no se puede recuperar.
+2. **Nombra los originales por slot** (`s1.png`, `s2.png`): evita el `--map` y cualquier confusión portada/interior.
+3. **El blog solo usa `images[0]` como `og:image`** (vista previa al compartir). No renderiza la portada dentro del post ni usa `cover_alt`; el `alt` que importa es el de las imágenes del cuerpo.
+4. **El plan puede traer alts demasiado largos** (> 125). `images-publish` lo detecta antes de escribir; corrígelo con `--alt`.
+5. **Fusionar el PR es el despliegue** (el workflow del blog corre en cada push a `main`); un `--pr` no publica nada por sí solo. Y varios `--pr` seguidos se apilaban porque `open_pr` no volvía a `main`: ya vuelve.
+
 ## Medidas estándar (`images.presets` en `config/project.yaml`)
 
 | Preset | Ratio | Almacenado | Mostrado (máx.) | Tope | Uso |
@@ -37,5 +60,5 @@ Lo almacenado es ≈ 1.5–2× lo mostrado, para pantallas de alta densidad. **`
 
 ## Limitaciones
 
-- `publish` **no** copia imágenes ni escribe `cover_alt`; los pasos 3–4 son manuales (ver [`roadmap.md`](roadmap.md)).
+- `publish` por sí solo **no** copia imágenes: usa `images-publish` (arriba) o hazlo a mano. El blog no usa `cover_alt`.
 - Los modelos de imagen de Google no están disponibles en el plan gratuito (429), por eso la generación es manual.
