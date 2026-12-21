@@ -88,23 +88,25 @@ def _run_git(base: Path, *args: str, check: bool = True) -> str:
     return out.stdout.strip()
 
 
-def _gh_pr_create(base: Path) -> str:
-    out = subprocess.run(["gh", "pr", "create", "--base", "main", "--fill"], cwd=base, capture_output=True,
-                         text=True, encoding="utf-8")
+def _gh_pr_create(base: Path, head: str | None = None) -> str:
+    cmd = ["gh", "pr", "create", "--base", "main", "--fill", *(["--head", head] if head else [])]
+    out = subprocess.run(cmd, cwd=base, capture_output=True, text=True, encoding="utf-8")
     if out.returncode != 0:
         raise SystemExit(f"gh pr create falló (la rama ya se subió; abre el PR a mano o reintenta): "
                          f"{(out.stderr or out.stdout).strip()}")
     return out.stdout.strip()
 
 
-def open_pr(root: Path, cfg: dict, slug: str) -> str:
+def open_pr(root: Path, cfg: dict, slug: str, *, branch: str | None = None,
+            slugs: list[str] | None = None, message: str | None = None) -> str:
     """Rama + commit + push + PR en el repo del blog. Hacia afuera: solo corre con --pr explícito.
     Exige estar en main y al día, no pisa ramas existentes y SIEMPRE devuelve el clon a main (así varios
     PRs seguidos no quedan apilados)."""
     base, is_repo = blog_base(root, cfg)
     if not is_repo:
         raise SystemExit(f"no encuentro el clon del blog en {cfg['publish']['blog_repo_path']}; clónalo ahí primero")
-    branch, path = f"seo/{slug}", f"{cfg['publish']['posts_dir']}/{slug}"
+    branch = branch or f"seo/{slug}"
+    paths = [f"{cfg['publish']['posts_dir']}/{s}" for s in (slugs or [slug])]
     current = _run_git(base, "rev-parse", "--abbrev-ref", "HEAD")
     if current != "main":
         raise SystemExit(f"el clon del blog está en la rama {current!r}, no en main; vuelve a main antes de abrir el PR")
@@ -113,9 +115,19 @@ def open_pr(root: Path, cfg: dict, slug: str) -> str:
         raise SystemExit(f"la rama {branch} ya existe (local o remota); revisa el PR existente o bórrala")
     try:
         _run_git(base, "checkout", "-b", branch)
-        _run_git(base, "add", path)
-        _run_git(base, "commit", "-m", f"content: add post {slug}")
+        _run_git(base, "add", *paths)
+        _run_git(base, "commit", "-m", message or f"content: add post {slug}")
         _run_git(base, "push", "-u", "origin", branch)
         return _gh_pr_create(base)
     finally:
         _run_git(base, "checkout", "main", check=False)
+
+
+def resume_pr(root: Path, cfg: dict, branch: str) -> str:
+    """Abre el PR de una rama que YA está subida (el push funcionó pero `gh pr create` falló). No toca el árbol."""
+    base, is_repo = blog_base(root, cfg)
+    if not is_repo:
+        raise SystemExit(f"no encuentro el clon del blog en {cfg['publish']['blog_repo_path']}")
+    if not _run_git(base, "ls-remote", "--heads", "origin", branch):
+        raise SystemExit(f"la rama {branch} no existe en origin; no hay nada que reanudar")
+    return _gh_pr_create(base, head=branch)

@@ -102,3 +102,17 @@ research:
   authority_domains: [mckinsey.com, hbr.org, mit.edu, stanford.edu, nist.gov, oecd.org, wikipedia.org, anthropic.com, openai.com]
   competitor_domains: []   # TODO: sin investigacion de competidores confirmada aun
   ugc_domains: [reddit.com, quora.com, medium.com, linkedin.com, hackernews.com, news.ycombinator.com]
+
+# ---- Idiomas adicionales (solo EN hoy). Se fusionan sobre la config base con cfg_for_lang(cfg, "en").
+# El contenido EN reutiliza la salida ES (runs/<slug>/final.md) vía `localize`; ver docs/publishing-en.md.
+locales:
+  en:
+    site:
+      language: en-US
+      posts_base_url: https://blog.aileverest.online/en/posts
+      posts_url_prefix: /en/posts
+    publish:
+      posts_dir: content/en/posts
+    eval:
+      faq_headings: ["Frequently asked questions", "Frequently Asked Questions", "FAQ"]
+      banned_phrases: ["revolutionary", "game-changing", "guaranteed", "secret method", "effortless", "effortlessly", "incredible opportunity", "in today's fast-paced world"]

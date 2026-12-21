@@ -48,7 +48,8 @@ def known_paths(root: Path, cfg: dict, site: str = DEFAULT_SITE) -> set[str]:
     """Internal URLs that really exist (published in backlog, or present in the blog clone / staging)."""
     prefix = cfg.get("site", {}).get("posts_url_prefix", "/posts")
     paths = {"/", f"{prefix}/"}
-    paths |= {f"{prefix}/{r['slug']}/" for r in read_backlog(root, site) if r["status"] == "published"}
+    if not cfg.get("lang"):  # el backlog describe lo publicado en el idioma base; otro idioma solo cuenta lo que existe en el blog
+        paths |= {f"{prefix}/{r['slug']}/" for r in read_backlog(root, site) if r["status"] == "published"}
     pub = cfg.get("publish", {})
     for base in ((root / pub.get("blog_repo_path", "")).resolve(), root / "site" / "hugo"):
         posts = base / pub.get("posts_dir", "content/posts")
@@ -133,7 +134,7 @@ def brief(h: Harness, cfg: dict, row: dict, site: str = DEFAULT_SITE) -> dict:
 
 
 # ---- stage 3-4: draft <-> evaluate loop ----
-def evaluate(h: Harness, cfg: dict, md: str, brief_data: dict, site: str = DEFAULT_SITE) -> dict:
+def evaluate(h: Harness, cfg: dict, md: str, brief_data: dict, site: str = DEFAULT_SITE, critic: str = "critic") -> dict:
     cdir = context_dir(h.root, site)
     allowed = "\n".join((cdir / p).read_text(encoding="utf-8") for p in ("proof-points.yaml", "offer.md"))
     issues = lint(md, keyword=brief_data["keyword"], ev=cfg["eval"], cta_url=cfg["site"].get("cta_url", ""),
@@ -142,7 +143,7 @@ def evaluate(h: Harness, cfg: dict, md: str, brief_data: dict, site: str = DEFAU
     if issues:  # cheap gate first: don't pay the judge for an article that fails lint
         return result
     ctx = build_pack(h.root, "judge", site)
-    result["judge"] = judge(h, prompt(h.root, "critic", site), ctx.text, brief_data, md, cfg["loop"])
+    result["judge"] = judge(h, prompt(h.root, critic, site), ctx.text, brief_data, md, cfg["loop"])
     result["passed"] = result["judge"]["passed"]
     return result
 

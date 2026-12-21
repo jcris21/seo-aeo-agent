@@ -8,8 +8,9 @@ import json
 import os
 from pathlib import Path
 
-from . import images, images_publish, measure, pipeline, publish_hugo
-from .config import DEFAULT_SITE, agents_dir, context_dir, data_dir, load_config, load_connectors, project_root, run_dir_for, stage_spec
+from . import images, images_publish, localize, measure, pipeline, publish_hugo
+from .config import DEFAULT_SITE, agents_dir, cfg_for_lang, context_dir, data_dir, load_config, load_connectors, project_root, run_dir_for, stage_spec
+from .posts_publish import commands as posts_commands
 
 
 def _pairs(items: list[str] | None, flag: str) -> dict[str, str]:
@@ -68,6 +69,27 @@ def _doctor(root, site: str) -> int:
     return 0
 
 
+def _publish_lang(root, args, site: str) -> int:
+    """publish --lang: escribe todos los bundles localizados; solo si TODOS salen bien abre un único PR."""
+    if args.branch and not args.pr:
+        raise SystemExit("publish: --branch solo tiene sentido con --pr")
+    for slug in args.slug:  # validar antes de escribir cualquier cosa del lote
+        try:
+            state = json.loads((run_dir_for(root, site, slug) / args.lang / "status.json").read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            raise SystemExit(f"publish --lang {args.lang}: {slug} no tiene versión {args.lang}; corre `localize {slug} --lang {args.lang} --keyword ...`")
+        if (state.get("status") != "pass" or state.get("mock")) and not args.force:
+            raise SystemExit(f"publish --lang {args.lang}: {slug} no pasó los evals ({state.get('status')}); nada se escribió")
+    for slug in args.slug:
+        print(localize.publish_locale(root, slug, site, args.lang, force=args.force))
+    if args.pr:
+        cfg = cfg_for_lang(load_config(root, site), args.lang)
+        branch = args.branch or (f"seo/{args.lang}-{args.slug[0]}" if len(args.slug) == 1 else f"seo/{args.lang}-batch")
+        msg = f"content({args.lang}): add {len(args.slug)} localized post(s): " + ", ".join(args.slug)
+        print(publish_hugo.open_pr(root, cfg, args.slug[0], branch=branch, slugs=list(args.slug), message=msg))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     root = project_root()
     ap = argparse.ArgumentParser(prog="seoagent")
@@ -79,10 +101,16 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--limit", type=int, default=20)
     for name in ("brief", "run", "publish"):
         p = sub.add_parser(name)
-        p.add_argument("slug")
+        p.add_argument("slug", nargs="+" if name == "publish" else None)
         if name == "publish":
             p.add_argument("--force", action="store_true")
             p.add_argument("--pr", action="store_true", help="open a PR in the blog repo (outward-facing)")
+            p.add_argument("--lang", help="publica la versión localizada (p. ej. en) reutilizando las imágenes ES; admite varios slugs en un solo PR")
+            p.add_argument("--branch", help="rama del PR (solo con --lang; default seo/<lang>-<slug> o seo/<lang>-batch)")
+    lo = sub.add_parser("localize", help="adapta el post ES aprobado a otro idioma (ángulo propio) -> runs/<slug>/<lang>/")
+    lo.add_argument("slug")
+    lo.add_argument("--lang", required=True, help="idioma destino (definido en `locales` de la config; hoy: en)")
+    lo.add_argument("--keyword", required=True, help="keyword objetivo en ese idioma (va en título, H1 y primer párrafo)")
     im = sub.add_parser("images", help="plan how many images the post needs, where, and the Nano Banana prompts")
     im.add_argument("slug")
     im.add_argument("--file", help="markdown to analyse instead of runs/<slug>/final.md (e.g. the published post)")
@@ -102,9 +130,12 @@ def main(argv: list[str] | None = None) -> int:
     m = sub.add_parser("measure")
     m.add_argument("--gsc", required=True, help="path to a GSC export CSV, relative to project root")
     sub.add_parser("aeo-probe")
+    posts_commands.add_parsers(sub)
     args = ap.parse_args(argv)
     site = args.site
 
+    if args.cmd in ("approve", "posts-publish"):
+        return posts_commands.handle(root, args, site)
     if args.cmd == "doctor":
         return _doctor(root, site)
     if args.cmd == "research":
@@ -127,11 +158,21 @@ def main(argv: list[str] | None = None) -> int:
         res = images.process_image(Path(args.src), Path(args.dst), args.preset, load_config(root, site)["images"],
                                    zoom=args.zoom, focus=tuple(args.focus))
         print(f"{args.dst}: {res['preset']} {res['size'][0]}x{res['size'][1]} {res['kb']} KB (calidad {res['quality']})")
+    elif args.cmd == "localize":
+        st = localize.localize_article(root, args.slug, site, args.lang, args.keyword)
+        print(f"{st['status'].upper()} ({args.lang}, {st['attempts']} intento(s)) -> {run_dir_for(root, site, args.slug) / args.lang}")
+        for f in st["feedback"]:
+            print(f"  ! {f}")
+        return 0 if st["status"] == "pass" else 1
+    elif args.cmd == "publish" and args.lang:
+        return _publish_lang(root, args, site)
     elif args.cmd == "publish":
-        dest = pipeline.publish(root, args.slug, args.force, site)
+        if len(args.slug) != 1:
+            raise SystemExit("publish: sin --lang se publica un slug por vez")
+        dest = pipeline.publish(root, args.slug[0], args.force, site)
         print(dest)
         if args.pr:
-            print(publish_hugo.open_pr(root, load_config(root, site), args.slug))
+            print(publish_hugo.open_pr(root, load_config(root, site), args.slug[0]))
     elif args.cmd == "images-publish":
         if args.pr:
             args.publish = True

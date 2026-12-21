@@ -70,3 +70,19 @@ def stage_spec(cfg: dict, stage: str) -> dict:
         if os.getenv(env_key):
             spec[key] = os.getenv(env_key)
     return {**spec, **((llm.get("stages") or {}).get(stage) or {})}
+
+
+def _deep_merge(base: dict, over: dict) -> dict:
+    out = dict(base)
+    for k, v in over.items():
+        out[k] = _deep_merge(out[k], v) if isinstance(v, dict) and isinstance(out.get(k), dict) else v
+    return out
+
+
+def cfg_for_lang(cfg: dict, lang: str) -> dict:
+    """Copia de `cfg` con el bloque `locales.<lang>` fusionado encima (rutas, URLs y lint por idioma).
+    No muta el original. Marca `lang` para que el resto del código sepa que no es el idioma base."""
+    over = (cfg.get("locales") or {}).get(lang)
+    if over is None:
+        raise ValueError(f"idioma {lang!r} no definido en `locales` de la config del sitio")
+    return {**_deep_merge({k: v for k, v in cfg.items() if k != "locales"}, over), "lang": lang}

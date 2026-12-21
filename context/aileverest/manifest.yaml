@@ -25,3 +25,11 @@ stages:
     sources:
       - {path: context/aileverest/entity-facts.md, max_chars: 2500}
       - {path: context/aileverest/proof-points.yaml, max_chars: 2500}
+  localize:             # adaptación ES -> EN: el artículo ya validado viaja en el prompt; aquí solo hechos y ángulo EN
+    budget_chars: 16000
+    sources:
+      - {path: context/aileverest/entity-facts.md, max_chars: 2500}
+      - {path: context/aileverest/brand-voice.md, max_chars: 3000}
+      - {path: context/aileverest/offer.md, max_chars: 7000}
+      - {path: context/aileverest/icp.md, max_chars: 4000}
+      - {path: context/aileverest/proof-points.yaml, max_chars: 2500}

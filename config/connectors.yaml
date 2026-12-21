@@ -4,6 +4,7 @@ stages:
   brief: [serp_search, fetch_page]
   draft: []            # writer gets NO tools: only the curated context pack + brief
   judge: []
+  localize: []         # adaptación de idioma: sin herramientas, solo el artículo ES + contexto
   images: []           # director de imágenes: sin herramientas; solo contexto + plan determinista
   aeo_probe: []
 
