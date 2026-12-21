@@ -32,10 +32,10 @@ Motor agéntico local y agnóstico de LLM que investiga, redacta, evalúa y prep
 | `config/connectors.yaml` | Allowlist de herramientas por etapa (mínimo privilegio) + variables de entorno. **Compartido entre todos los sitios** (no se namespacea) | Añades un conector |
 | `context/` / `context/<site>/` | Perfil del blog: `offer`, `icp`, `entity-facts`, `brand-voice`, `proof-points`, `visual-style`, `manifest.yaml` (presupuesto de contexto por etapa). `creanovas` en la raíz de `context/`; otros sitios en `context/<site>/` | Cambia la oferta o la marca de un sitio |
 | `agents/` / `agents/<site>/` | Prompts de sistema: `briefer`, `writer`, `critic`, `image_director`. Mismo esquema de namespacing que `context/` | Calibras el comportamiento del LLM de un sitio |
-| `src/seoagent/` | Código: `cli`, `pipeline`, `harness`, `context`, `llm`, `mock`, `aeo`, `measure`, `images`, `publish_hugo`, `evals/`, `tools/`. `config.py` trae los helpers de rutas multi-sitio (`context_dir`, `agents_dir`, `data_dir`, `run_dir_for`) | Cambia la lógica |
+| `src/seoagent/` | Código: `cli`, `pipeline`, `harness`, `context`, `llm`, `mock`, `aeo`, `measure`, `images`, `publish_hugo`, `approve`, `posts_publish/` (cola ES/EN con estados, ver `docs/posts-publish.md`), `evals/`, `tools/`. `config.py` trae los helpers de rutas multi-sitio (`context_dir`, `agents_dir`, `data_dir`, `run_dir_for`) | Cambia la lógica |
 | `data/` / `data/<site>/` | `backlog.csv` (temas priorizados), `aeo_queries.csv` (preguntas a sondear); `gsc/`, `serp/`, `metrics/` son locales e ignorados | Nuevo tema o consulta, de cualquier sitio |
 | `memory/learnings.md` / `memory/<site>/learnings.md` | Aprendizajes acumulados (solo se añaden; el writer ve las últimas 40 líneas) | Tras publicar y medir, por sitio |
-| `tests/` | 55 tests offline (`mock`), todos contra el perfil `creanovas` por defecto (sin `--site`); `conftest.py` aísla del `.env` | Siempre que cambies código |
+| `tests/` | 101 tests offline (`mock`), todos contra el perfil `creanovas` por defecto (sin `--site`); `conftest.py` aísla del `.env` | Siempre que cambies código |
 | `brands/`, `skills/` | **Capa compartida** con `Content-agentic-system` y LinkedinOS: contexto de marca/ICP e investigación genérica (incluye `brands/aileverest/`, que no es lo mismo que `context/aileverest/` — ver D8) | Ver [`docs/decisions.md`](docs/decisions.md) (D8) |
 | `runs/` / `runs/<site>/` | Salidas por post (`brief.json`, `draft.vN.md`, `eval.vN.json`, `images.json`, `status.json`). **Ignorado por git** | Nunca se versiona |
 
@@ -52,11 +52,17 @@ python -m seoagent run <slug>                   # brief → draft → lint + jud
 python -m seoagent images <slug>                # cuántas imágenes, dónde, y prompts (Nano Banana)
 python -m seoagent images-process SRC DST.webp --preset cover|inline|portrait [--zoom Z --focus X Y]
 python -m seoagent images-publish <slug> [--dry-run|--publish|--pr]   # originales (s1.png, s2.png en runs/.../originals/) -> WebP en el blog + enlaces en final.md; todo o nada
+python -m seoagent --site aileverest localize <slug> --lang en --keyword "..."   # adapta el ES aprobado a EN (ángulo nearshoring a EE.UU., sin datos nuevos) -> runs/.../<slug>/en/
+python -m seoagent --site aileverest publish <slug> [<slug>...] --lang en [--pr]   # content/en/posts/<slug>/ + WebP reutilizados del bundle ES; un solo PR
 python -m seoagent publish <slug>               # escribe content/posts/<slug>/index.md en el clon del blog
 python -m seoagent publish <slug> --pr          # rama seo/<slug> + push + PR (HUMANO revisa; solo si el usuario lo pide)
 python -m seoagent measure --gsc data/gsc/queries.csv
 python -m seoagent aeo-probe
-pytest -q                                       # 55 tests, sin red
+python -m seoagent --site aileverest approve <slug> [--lang en] --by "nombre"   # registra la revisión humana (hash del texto; lo exige posts-publish)
+python -m seoagent --site aileverest posts-publish enqueue <slug>... [--lang en]  # cola ES/EN con estados (ver docs/posts-publish.md)
+python -m seoagent --site aileverest posts-publish run [--pr]    # prepara (3 en paralelo por marca) y escribe bundles; --pr abre UN PR por lote e idioma (solo si el usuario lo pide)
+python -m seoagent posts-publish status [--all-sites] [--json] | retry | cancel | sync | import-published | dashboard
+pytest -q                                       # 101 tests, sin red
 ```
 
 `--site <nombre>` va ANTES del subcomando y funciona con todos los comandos de arriba (default: `creanovas`, sin bandera):
